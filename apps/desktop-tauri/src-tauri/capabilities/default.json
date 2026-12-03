@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capabilities for REVO Desktop",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://your-revo-server.example.com/*"]
+  },
+  "permissions": [
+    "core:default",
+    "core:event:default"
+  ]
+}

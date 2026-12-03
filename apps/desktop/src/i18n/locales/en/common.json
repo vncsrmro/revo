@@ -1,0 +1,189 @@
+{
+  "welcomeTitle": "Welcome to REVO",
+  "addServerTitle": "Add a server",
+  "addServerDescription": "Enter the address of the server you want to connect to.",
+  "connect": "Connect",
+  "connecting": "Connecting...",
+  "cancel": "Cancel",
+  "addServerTooltip": "Add a server",
+  "hideServerList": "Hide the server list",
+  "removeServer": "Remove server",
+  "serverStatus": {
+    "idle": "Waiting to connect",
+    "loading": "Loading",
+    "connecting": "Connecting...",
+    "connected": "Connected",
+    "signed-out": "Signed out",
+    "disconnected": "Disconnected",
+    "error": "Could not load, select it to retry",
+    "server-outdated": "This server runs an older REVO version, desktop features are off until it is updated",
+    "app-outdated": "This server needs a newer REVO app, desktop features are off until you update"
+  },
+  "errors": {
+    "invalidUrl": "That is not a valid server address.",
+    "unreachable": "Could not reach a REVO server at that address.",
+    "duplicate": "You already added this server."
+  },
+  "menu": {
+    "servers": "Servers",
+    "addServer": "Add Server...",
+    "hideServerList": "Hide Server List",
+    "showServerList": "Show Server List",
+    "removeCurrentServer": "Remove Current Server...",
+    "toggleMenuBar": "Toggle Menu Bar",
+    "advanced": "Advanced",
+    "desktopSettings": "Desktop Settings...",
+    "togglePerformanceOverlay": "Toggle Performance Overlay",
+    "openAppFolder": "Open App Folder",
+    "openLogsFolder": "Open Logs Folder",
+    "resetApp": "Reset App..."
+  },
+  "contextMenu": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "delete": "Delete",
+    "selectAll": "Select All",
+    "addToDictionary": "Add to Dictionary"
+  },
+  "tray": {
+    "show": "Show REVO",
+    "quit": "Quit REVO"
+  },
+  "hotkeyDescription": "REVO hotkey: {{shortcut}}",
+  "removeDialog": {
+    "title": "Remove server",
+    "message": "Remove {{name}}? You will be signed out of this server on this device.",
+    "confirm": "Remove",
+    "cancel": "Cancel"
+  },
+  "resetDialog": {
+    "title": "Reset the app?",
+    "message": "This signs you out of every server and deletes all saved servers and settings on this device. The app restarts afterwards.",
+    "confirm": "Reset",
+    "cancel": "Cancel"
+  },
+  "mediaDialog": {
+    "title": "Allow {{name}} to use your microphone and camera?",
+    "message": "{{name}} wants to use your microphone and camera, for example to join a voice channel. Once you allow it, you will not be asked again for this server.",
+    "allow": "Allow",
+    "deny": "Deny"
+  },
+  "sourcePicker": {
+    "title": "Choose what to share",
+    "screens": "Screens",
+    "windows": "Windows"
+  },
+  "settings": {
+    "title": "Desktop settings",
+    "general": "General",
+    "autoStart": "Open on startup",
+    "autoStartDescription": "Start REVO automatically when you log in to your computer.",
+    "closeToTray": "Close to tray",
+    "closeToTrayDescription": "Keep REVO running in the tray when you close the window. Turn it off if your desktop has no tray.",
+    "startToTray": "Start minimized to tray",
+    "startToTrayDescription": "When REVO opens at login, keep it in the tray without showing the window. Open it again from the tray icon.",
+    "dynamicTrayIcon": "Server logo as the app icon",
+    "dynamicTrayIconDescription": "Show the logo of the server you are viewing on the tray and window icons instead of the REVO one.",
+    "connectAllOnStartup": "Connect to all servers on startup",
+    "connectAllOnStartupDescription": "Load every server in the background when the app opens, so you get unread counts and notifications from all of them. Uses more memory.",
+    "autoUpdate": "Install updates automatically",
+    "autoUpdateDescription": "Download new versions of the app in the background and ask to restart once one is ready.",
+    "performance": "Performance",
+    "spellcheck": "Spellcheck",
+    "spellcheckDescription": "Underline misspelled words while typing. Turn it off if you write in a language the dictionary doesn't know.",
+    "throttleHiddenServers": "Throttle hidden servers",
+    "throttleHiddenServersDescription": "Slow down timers and rendering of servers you are not looking at. Saves CPU and battery, turn it off if background servers misbehave.",
+    "gpuEncoding": "Use GPU encoding when possible",
+    "gpuEncodingDescription": "Encode your webcam and screen share on the graphics card when it can. Takes effect after restarting the app.",
+    "performanceOverlay": "Performance overlay",
+    "performanceOverlayDescription": "Show memory and CPU usage of the app in a small window.",
+    "togglePerformanceOverlay": "Toggle performance overlay",
+    "screenShare": "Screen share",
+    "captureAllAudioOutputs": "Capture audio from all outputs",
+    "captureAllAudioOutputsDescription": "Also share apps that play through a virtual output, such as EasyEffects or a filter chain. Turn it on if viewers hear nothing from your stream.",
+    "menuBar": "Menu bar",
+    "menuBarDescription": "Show or hide the window menu bar. You can also use Ctrl+Shift+M.",
+    "shortcuts": "Shortcuts",
+    "shortcutsDescription": "Global shortcuts for the desktop app itself.",
+    "shortcut": {
+      "selectServer": "Switch to server 1 to 9",
+      "addServer": "Add a server",
+      "toggleServerList": "Show or hide the server list",
+      "toggleMenuBar": "Show or hide the menu bar",
+      "togglePerformanceOverlay": "Toggle the performance overlay"
+    },
+    "updates": "Updates",
+    "updatesDescription": "Keep the REVO app up to date.",
+    "currentVersion": "Current version",
+    "updateStatus": {
+      "unsupported": {
+        "title": "Updates unavailable",
+        "description": "This build of the app cannot update itself. Download new versions from the releases page."
+      },
+      "idle": {
+        "title": "Not checked yet",
+        "description": "Check whether a newer version of the app is out."
+      },
+      "checking": {
+        "title": "Checking for updates",
+        "description": "Looking for a newer version of the app."
+      },
+      "up-to-date": {
+        "title": "You are up to date",
+        "description": "You are running the latest version of the app."
+      },
+      "available": {
+        "title": "Update available",
+        "description": "Version {{version}} is ready to download.",
+        "manualDescription": "Version {{version}} is out. On macOS, download it and install it manually."
+      },
+      "downloading": {
+        "title": "Downloading update",
+        "description": "Downloading version {{version}}, {{percent}}%."
+      },
+      "ready": {
+        "title": "Update ready",
+        "description": "Version {{version}} is downloaded. Restart the app to install it."
+      },
+      "error": {
+        "title": "Update check failed",
+        "description": "Could not check for updates. Check your connection and try again."
+      }
+    },
+    "checkForUpdates": "Check for updates",
+    "downloadUpdate": "Download update",
+    "installUpdate": "Restart and update",
+    "latestVersion": "Latest version",
+    "unknownVersion": "Unknown",
+    "appFolder": "App folder",
+    "appFolderDescription": "Where the app keeps your servers, logins and settings.",
+    "openAppFolder": "Open app folder",
+    "logsFolder": "Logs folder",
+    "logsFolderDescription": "The app's log files. Attach main.log when you report a problem.",
+    "openLogsFolder": "Open logs folder"
+  },
+  "updateDialog": {
+    "title": "Update ready",
+    "message": "REVO {{version}} has been downloaded. Restart now to install it, or it will be installed the next time you quit.",
+    "restart": "Restart now",
+    "later": "Later"
+  },
+  "manualUpdateDialog": {
+    "title": "Update available",
+    "message": "REVO {{version}} is out. The macOS app can't update itself yet, download the new version and install it manually.",
+    "download": "Download"
+  },
+  "updateNotification": {
+    "title": "Update available",
+    "body": "REVO {{version}} is out. Click to open the update settings."
+  },
+  "serverPlaceholder": {
+    "loading": "Connecting to {{name}}...",
+    "errorTitle": "Could not reach {{name}}",
+    "errorDescription": "The server is not responding. Check that it is online and try again.",
+    "retry": "Try again"
+  }
+}

@@ -1,0 +1,825 @@
+import { readFile } from 'fs/promises';
+
+const onLoad = (ctx) => {
+  // deliberately the deprecated flat form, so removing ctx.log fails a test
+  // instead of silently breaking existing plugins
+  ctx.log('Plugin B loaded');
+
+  // chat_actions is declared, topbar_right is left out and so stays public
+  ctx.ui.enable({ chat_actions: 'MANAGE_MESSAGES' });
+
+  ctx.commands.register({
+    name: 'test-command',
+    description: 'A test command',
+    args: [
+      {
+        name: 'message',
+        type: 'string',
+        description: 'Message to return',
+        required: true
+      }
+    ],
+    async executes(invokerCtx, args) {
+      ctx.logger.log('Executing test-command with:', args);
+      return { success: true, message: args.message };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'sum',
+    description: 'Sum two numbers',
+    args: [
+      {
+        name: 'a',
+        type: 'number',
+        required: true
+      },
+      {
+        name: 'b',
+        type: 'number',
+        required: true
+      }
+    ],
+    async executes(invokerCtx, args) {
+      return { result: args.a + args.b };
+    }
+  });
+
+  // one of each declared type, with an optional one, for the arg validation
+  ctx.commands.register({
+    name: 'echo-args',
+    description: 'Returns the args it was called with',
+    args: [
+      { name: 'count', type: 'number', required: true },
+      { name: 'flag', type: 'boolean', required: true },
+      { name: 'note', type: 'string' }
+    ],
+    async executes(invokerCtx, args) {
+      return args;
+    }
+  });
+
+  // hands the whole invoker context back, so tests can assert what reached it
+  ctx.commands.register({
+    name: 'echo-invoker',
+    description: 'Returns the invoker context it was called with',
+    async executes(invokerCtx) {
+      return invokerCtx;
+    }
+  });
+
+  ctx.actions.register({
+    name: 'echo-invoker',
+    description: 'Returns the invoker context it was called with',
+    async executes(invokerCtx) {
+      return invokerCtx;
+    }
+  });
+
+  ctx.commands.register({
+    name: 'can-manage-users',
+    description: 'Whether a user may manage users',
+    args: [{ name: 'userId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      return {
+        allowed: await ctx.permissions.userCan(args.userId, 'MANAGE_USERS')
+      };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'grant-role',
+    description: 'Assign a role to a user',
+    args: [
+      { name: 'userId', type: 'number', required: true },
+      { name: 'roleId', type: 'number', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.roles.assign(args.userId, args.roleId);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'revoke-role',
+    description: 'Remove a role from a user',
+    args: [
+      { name: 'userId', type: 'number', required: true },
+      { name: 'roleId', type: 'number', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.roles.remove(args.userId, args.roleId);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'echo-optional',
+    description: 'Echo two optional arguments back',
+    args: [
+      { name: 'label', type: 'string' },
+      { name: 'count', type: 'number' }
+    ],
+    async executes(invokerCtx, args) {
+      return { label: args.label ?? null, count: args.count ?? null };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'whisper',
+    description: 'Answer only the user who asked',
+    args: [{ name: 'text', type: 'string', required: true }],
+    ephemeral: true,
+    async executes(invokerCtx, args) {
+      return `only you: ${args.text}`;
+    }
+  });
+
+  ctx.commands.register({
+    name: 'whisper-fail',
+    description: 'An ephemeral command that fails',
+    ephemeral: true,
+    async executes() {
+      throw new Error('whispered failure');
+    }
+  });
+
+  ctx.commands.register({
+    name: 'send-components',
+    description: 'Send a message carrying components from a JSON list',
+    args: [
+      { name: 'channelId', type: 'number', required: true },
+      { name: 'components', type: 'string', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      return ctx.messages.send(args.channelId, '<p>poll</p>', {
+        components: JSON.parse(args.components)
+      });
+    }
+  });
+
+  ctx.commands.register({
+    name: 'set-components',
+    description: 'Replace the components of a message from JSON',
+    args: [
+      { name: 'messageId', type: 'number', required: true },
+      { name: 'components', type: 'string', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.messages.setComponents(
+        args.messageId,
+        JSON.parse(args.components)
+      );
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'edit-text',
+    description: 'Edit the text of a message',
+    args: [{ name: 'messageId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      await ctx.messages.edit(args.messageId, '<p>poll edited</p>');
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'voice-move',
+    description: 'Move a user to another voice channel',
+    args: [
+      { name: 'userId', type: 'number', required: true },
+      { name: 'channelId', type: 'number', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.voice.move(args.userId, args.channelId);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'voice-disconnect',
+    description: 'Take a user out of voice',
+    args: [{ name: 'userId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      await ctx.voice.disconnect(args.userId);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'voice-mute',
+    description: 'Server mute or unmute a user',
+    args: [
+      { name: 'userId', type: 'number', required: true },
+      { name: 'muted', type: 'boolean', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.voice.setServerMute(args.userId, args.muted);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'create-invite',
+    description: 'Create an invite from a JSON input',
+    args: [{ name: 'input', type: 'string', required: true }],
+    async executes(invokerCtx, args) {
+      return ctx.invites.create(JSON.parse(args.input));
+    }
+  });
+
+  ctx.commands.register({
+    name: 'create-emoji',
+    description: 'Add an emoji from text bytes',
+    args: [
+      { name: 'name', type: 'string', required: true },
+      { name: 'fileName', type: 'string', required: true },
+      { name: 'userId', type: 'number', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      return ctx.emojis.create({
+        name: args.name,
+        fileName: args.fileName,
+        data: new TextEncoder().encode('emoji bytes'),
+        userId: args.userId
+      });
+    }
+  });
+
+  ctx.commands.register({
+    name: 'delete-emoji',
+    description: 'Delete an emoji',
+    args: [{ name: 'emojiId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      await ctx.emojis.delete(args.emojiId);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'reorder-channels',
+    description: 'Reorder channels from a JSON list of ids',
+    args: [
+      { name: 'categoryId', type: 'number', required: true },
+      { name: 'channelIds', type: 'string', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.channels.reorder(args.categoryId, JSON.parse(args.channelIds));
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'create-role',
+    description: 'Create a role from a JSON input',
+    args: [{ name: 'input', type: 'string', required: true }],
+    async executes(invokerCtx, args) {
+      return ctx.roles.create(JSON.parse(args.input));
+    }
+  });
+
+  ctx.commands.register({
+    name: 'update-role',
+    description: 'Update a role from JSON values',
+    args: [
+      { name: 'roleId', type: 'number', required: true },
+      { name: 'values', type: 'string', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      return ctx.roles.update(args.roleId, JSON.parse(args.values));
+    }
+  });
+
+  ctx.commands.register({
+    name: 'storage-set',
+    description: 'Store a JSON value under a key',
+    args: [
+      { name: 'key', type: 'string', required: true },
+      { name: 'value', type: 'string', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.storage.set(args.key, JSON.parse(args.value));
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'storage-get',
+    description: 'Read the value stored under a key',
+    args: [{ name: 'key', type: 'string', required: true }],
+    async executes(invokerCtx, args) {
+      return { value: await ctx.storage.get(args.key) };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'storage-delete',
+    description: 'Delete the value stored under a key',
+    args: [{ name: 'key', type: 'string', required: true }],
+    async executes(invokerCtx, args) {
+      await ctx.storage.delete(args.key);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'storage-list',
+    description: 'List stored entries from JSON options',
+    args: [{ name: 'options', type: 'string', required: false }],
+    async executes(invokerCtx, args) {
+      const options = args.options ? JSON.parse(args.options) : undefined;
+
+      return { entries: await ctx.storage.list(options) };
+    }
+  });
+
+  // declares its own default access, so an unconfigured capability is not public
+  ctx.commands.register({
+    name: 'admin-sum',
+    description: 'Sum two numbers, for message managers',
+    requires: 'MANAGE_MESSAGES',
+    args: [
+      { name: 'a', type: 'number', required: true },
+      { name: 'b', type: 'number', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      return { result: args.a + args.b };
+    }
+  });
+
+  ctx.actions.register({
+    name: 'admin-multiply',
+    description: 'Multiply two numbers, for user managers',
+    requires: 'MANAGE_USERS',
+    async executes(invokerCtx, payload) {
+      return { result: payload.a * payload.b };
+    }
+  });
+
+  // same name as the 'admin-sum' command, and declares a different permission:
+  // configuring one type must not swallow the other's declaration
+  ctx.actions.register({
+    name: 'admin-sum',
+    description: 'Sum two numbers, for user managers',
+    requires: 'MANAGE_USERS',
+    async executes(invokerCtx, payload) {
+      return { result: payload.a + payload.b };
+    }
+  });
+
+  // same name as this plugin's own 'sum' command, one type apart
+  ctx.actions.register({
+    name: 'sum',
+    description: 'Sum two numbers as an action',
+    async executes(invokerCtx, payload) {
+      return { result: payload.a + payload.b };
+    }
+  });
+
+  ctx.actions.register({
+    name: 'multiply',
+    description: 'Multiply two numbers',
+    async executes(invokerCtx, payload) {
+      return { result: payload.a * payload.b };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'make-ticket',
+    description: 'Create a private channel in a category',
+    args: [
+      { name: 'name', type: 'string', required: true },
+      { name: 'categoryId', type: 'number', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      const channel = await ctx.channels.create({
+        name: args.name,
+        type: 'TEXT',
+        categoryId: args.categoryId,
+        private: true
+      });
+
+      return { channelId: channel.id, private: channel.private };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'attach',
+    description: 'Store bytes and post them as an attachment',
+    args: [
+      { name: 'channelId', type: 'number', required: true },
+      { name: 'name', type: 'string', required: true },
+      { name: 'body', type: 'string', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      const { messageId } = await ctx.messages.send(args.channelId, '', {
+        files: [{ name: args.name, data: new TextEncoder().encode(args.body) }]
+      });
+
+      return { messageId };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'read-file',
+    description: 'Read a stored file back from disk',
+    args: [{ name: 'fileId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      const filePath = await ctx.files.getPath(args.fileId);
+
+      if (!filePath) return { found: false };
+
+      return { found: true, body: await readFile(filePath, 'utf-8') };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'voice-react',
+    description: 'Float an emoji on a voice user card',
+    args: [
+      { name: 'channelId', type: 'number', required: true },
+      { name: 'userId', type: 'number', required: true },
+      { name: 'emoji', type: 'string', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.voice.react(args.channelId, args.userId, args.emoji);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'send-link',
+    description: 'Post a link, with or without the host looking it up',
+    args: [
+      { name: 'channelId', type: 'number', required: true },
+      { name: 'previews', type: 'boolean', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      return ctx.messages.send(
+        args.channelId,
+        '<p>https://example.com/thing</p>',
+        { previews: args.previews }
+      );
+    }
+  });
+
+  ctx.commands.register({
+    name: 'edit-link',
+    description: 'Edit a message to a link, with or without the lookup',
+    args: [
+      { name: 'messageId', type: 'number', required: true },
+      { name: 'previews', type: 'boolean', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.messages.edit(
+        args.messageId,
+        '<p>https://example.com/edited</p>',
+        { previews: args.previews }
+      );
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'send-too-many-files',
+    description: 'Attach more files than the server allows',
+    args: [{ name: 'channelId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      return ctx.messages.send(args.channelId, 'too many', {
+        files: Array.from({ length: 50 }, (_, index) => ({
+          name: `f-${index}.txt`,
+          data: new TextEncoder().encode('x')
+        }))
+      });
+    }
+  });
+
+  ctx.commands.register({
+    name: 'push',
+    description: 'Push something to plugin clients',
+    args: [
+      { name: 'target', type: 'string', required: true },
+      { name: 'userId', type: 'number', required: false },
+      { name: 'channelId', type: 'number', required: false },
+      { name: 'note', type: 'string', required: false }
+    ],
+    async executes(invokerCtx, args) {
+      const data = { note: args.note ?? 'hi' };
+
+      if (args.target === 'all') {
+        ctx.push.toAll(data);
+      } else if (args.target === 'voice') {
+        ctx.push.toVoiceChannel(args.channelId, data);
+      } else if (args.target === 'users') {
+        ctx.push.toUsers([args.userId], data);
+      } else {
+        ctx.push.toUser(args.userId, data);
+      }
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'push-too-big',
+    description: 'Push more than the cap allows',
+    args: [{ name: 'userId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      ctx.push.toUser(args.userId, { blob: 'x'.repeat(70000) });
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'pin',
+    description: 'Pin or unpin a message',
+    args: [
+      { name: 'messageId', type: 'number', required: true },
+      { name: 'pinned', type: 'boolean', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      if (args.pinned) {
+        await ctx.messages.pin(args.messageId);
+      } else {
+        await ctx.messages.unpin(args.messageId);
+      }
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'react',
+    description: 'React or unreact as the plugin',
+    args: [
+      { name: 'messageId', type: 'number', required: true },
+      { name: 'emoji', type: 'string', required: true },
+      { name: 'remove', type: 'boolean', required: false }
+    ],
+    async executes(invokerCtx, args) {
+      if (args.remove) {
+        await ctx.messages.unreact(args.messageId, args.emoji);
+      } else {
+        await ctx.messages.react(args.messageId, args.emoji);
+      }
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'remember',
+    description: 'Store and read back per-user data',
+    args: [
+      { name: 'userId', type: 'number', required: true },
+      { name: 'value', type: 'string', required: false }
+    ],
+    async executes(invokerCtx, args) {
+      if (args.value !== undefined) {
+        await ctx.userData.set(args.userId, { note: args.value });
+      }
+
+      return { data: await ctx.userData.get(args.userId) };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'forget',
+    description: 'Drop per-user data',
+    args: [{ name: 'userId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      await ctx.userData.delete(args.userId);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'moderate',
+    description: 'Ban, unban or kick a user',
+    args: [
+      { name: 'action', type: 'string', required: true },
+      { name: 'userId', type: 'number', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      if (args.action === 'ban') {
+        await ctx.users.ban(args.userId, 'spam');
+      } else if (args.action === 'unban') {
+        await ctx.users.unban(args.userId);
+      } else {
+        await ctx.users.kick(args.userId, 'spam');
+      }
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'edit-profile',
+    description: 'Edit a user profile',
+    args: [
+      { name: 'userId', type: 'number', required: true },
+      { name: 'name', type: 'string', required: false },
+      { name: 'bio', type: 'string', required: false },
+      { name: 'profileColor', type: 'string', required: false },
+      { name: 'clearBio', type: 'boolean', required: false }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.users.update(args.userId, {
+        name: args.name,
+        bio: args.clearBio ? null : args.bio,
+        profileColor: args.profileColor
+      });
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'lookup',
+    description: 'Read one of each kind of thing by id',
+    args: [
+      { name: 'userId', type: 'number', required: true },
+      { name: 'channelId', type: 'number', required: true },
+      { name: 'categoryId', type: 'number', required: true },
+      { name: 'roleId', type: 'number', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      const [user, channel, category, role] = await Promise.all([
+        ctx.users.get(args.userId),
+        ctx.channels.get(args.channelId),
+        ctx.categories.get(args.categoryId),
+        ctx.roles.get(args.roleId)
+      ]);
+
+      return {
+        user: user?.name,
+        channel: channel?.name,
+        category: category?.name,
+        role: role?.name,
+        userCount: (await ctx.users.list()).length
+      };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'list-channels',
+    description: 'List channels a plugin can act on',
+    async executes() {
+      const list = await ctx.channels.list();
+
+      return { names: list.map((channel) => channel.name) };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'rename-channel',
+    description: 'Rename a channel',
+    args: [
+      { name: 'channelId', type: 'number', required: true },
+      { name: 'name', type: 'string', required: true }
+    ],
+    async executes(invokerCtx, args) {
+      await ctx.channels.update(args.channelId, { name: args.name });
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'drop-channel',
+    description: 'Delete a channel',
+    args: [{ name: 'channelId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      await ctx.channels.delete(args.channelId);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'make-category',
+    description: 'Create a category',
+    args: [{ name: 'name', type: 'string', required: true }],
+    async executes(invokerCtx, args) {
+      const category = await ctx.categories.create(args.name);
+
+      return {
+        categoryId: category.id,
+        count: (await ctx.categories.list()).length
+      };
+    }
+  });
+
+  ctx.commands.register({
+    name: 'drop-category',
+    description: 'Delete a category',
+    args: [{ name: 'categoryId', type: 'number', required: true }],
+    async executes(invokerCtx, args) {
+      await ctx.categories.delete(args.categoryId);
+
+      return { ok: true };
+    }
+  });
+
+  ctx.http.get('/hello', (req, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ pluginId: ctx.pluginId, method: req.method }));
+  });
+
+  // declares a caller, so the host resolves one before the handler runs
+  ctx.http.get(
+    '/me',
+    (req, res, routeCtx) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ userId: routeCtx.userId }));
+    },
+    { auth: true }
+  );
+
+  ctx.http.get(
+    '/admin-only',
+    (req, res, routeCtx) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ userId: routeCtx.userId }));
+    },
+    { requires: 'MANAGE_MESSAGES' }
+  );
+
+  ctx.http.post('/echo', async (req, res) => {
+    let body = '';
+
+    for await (const chunk of req) {
+      body += chunk;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ body }));
+  });
+
+  ctx.http.patch('/resource', (req, res) => {
+    res.writeHead(202, { 'Content-Type': 'text/plain' });
+    res.end('patched');
+  });
+
+  ctx.http.delete('/resource', (req, res) => {
+    res.writeHead(204);
+    res.end();
+  });
+
+  ctx.http.options('/cors', (req, res) => {
+    res.writeHead(200, {
+      Allow: 'POST, OPTIONS',
+      'Content-Type': 'text/plain'
+    });
+    res.end('plugin options');
+  });
+
+  ctx.http.post('/sdp/*', async (req, res) => {
+    let body = '';
+
+    for await (const chunk of req) {
+      body += chunk;
+    }
+
+    const contentType = req.headers['content-type'];
+    const authorization = req.headers.authorization;
+
+    res.writeHead(201, {
+      'Content-Type': contentType || 'text/plain',
+      Location: req.url || '',
+      ETag: '"plugin-sdp"'
+    });
+
+    res.end(
+      [
+        `method=${req.method}`,
+        `authorization=${authorization}`,
+        `content-type=${contentType}`,
+        `url=${req.url}`,
+        body
+      ].join('\n')
+    );
+  });
+};
+
+const onUnload = (ctx) => {
+  ctx.logger.log('Plugin B unloaded');
+};
+
+export { onLoad, onUnload };

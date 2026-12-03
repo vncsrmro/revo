@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>REVO integration QA</title>
+<h1>REVO audio chain</h1><button id="normal">Test integration</button><button id="fallback">Test loading failure fallback</button><pre id="result">Ready</pre>
+<script type="module">
+import {createNsChain} from '/src/helpers/audio-worklet/ns-worklet.ts';
+import {NoiseSuppression} from '/src/types.ts';
+const result=document.getElementById('result');
+async function run(fail) {
+ let ctx,chain;const originalFetch=window.fetch;
+ try {
+ result.textContent='Running';ctx=new AudioContext({sampleRate:48000});await ctx.resume();
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),dest=ctx.createMediaStreamDestination();gain.gain.value=.1;osc.connect(gain);gain.connect(dest);osc.start();
+ if(fail)window.fetch=(...args)=>String(args[0]).includes('.wasm')?Promise.reject(Error('QA simulated model failure')):originalFetch(...args);
+ chain=await createNsChain(NoiseSuppression.DEEPFILTER,dest.stream);window.fetch=originalFetch;
+ const input=ctx.createMediaStreamSource(new MediaStream([chain.outputTrack]));const analyser=ctx.createAnalyser();const mute=ctx.createGain();mute.gain.value=0;input.connect(analyser);analyser.connect(mute);mute.connect(ctx.destination);
+ await new Promise(r=>setTimeout(r,2500));const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);const rms=Math.sqrt(data.reduce((sum,x)=>sum+x*x,0)/data.length);if(!(rms>0)||!data.every(Number.isFinite))throw Error('Invalid output');
+ result.textContent='PASS '+JSON.stringify({fallback:fail,rms,track:chain.outputTrack.readyState,rate:chain.contexts[0].sampleRate});
+ osc.stop();dest.stream.getTracks().forEach(t=>t.stop());await Promise.all(chain.contexts.map(c=>c.close()));await new Promise(r=>setTimeout(r,50));result.textContent+='\nCLEANUP '+JSON.stringify({contexts:chain.contexts.map(c=>c.state),track:chain.outputTrack.readyState});
+ }catch(e){result.textContent='FAIL '+e.stack;}finally{window.fetch=originalFetch;if(ctx&&ctx.state!=='closed')await ctx.close();}
+}
+document.getElementById('normal').onclick=()=>run(false);document.getElementById('fallback').onclick=()=>run(true);
+</script>

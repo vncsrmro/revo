@@ -1,0 +1,189 @@
+{
+  "welcomeTitle": "Vítejte v REVOu",
+  "addServerTitle": "Přidat server",
+  "addServerDescription": "Zadejte adresu serveru, ke kterému se chcete připojit.",
+  "connect": "Připojit",
+  "connecting": "Připojování...",
+  "cancel": "Zrušit",
+  "addServerTooltip": "Přidat server",
+  "hideServerList": "Skrýt seznam serverů",
+  "removeServer": "Odebrat server",
+  "serverStatus": {
+    "idle": "Čeká na připojení",
+    "loading": "Načítání",
+    "connecting": "Připojování...",
+    "connected": "Připojeno",
+    "signed-out": "Odhlášeno",
+    "disconnected": "Odpojeno",
+    "error": "Nelze načíst, vyberte jej pro nový pokus",
+    "server-outdated": "Tento server používá starší verzi REVOu, funkce desktopové aplikace jsou vypnuté, dokud nebude aktualizován",
+    "app-outdated": "Tento server vyžaduje novější aplikaci REVO, funkce desktopové aplikace jsou vypnuté, dokud ji neaktualizujete"
+  },
+  "errors": {
+    "invalidUrl": "Toto není platná adresa serveru.",
+    "unreachable": "Na této adrese se nepodařilo najít server REVO.",
+    "duplicate": "Tento server jste již přidali."
+  },
+  "menu": {
+    "servers": "Servery",
+    "addServer": "Přidat server...",
+    "hideServerList": "Skrýt seznam serverů",
+    "showServerList": "Zobrazit seznam serverů",
+    "removeCurrentServer": "Odebrat aktuální server...",
+    "toggleMenuBar": "Přepnout panel nabídek",
+    "advanced": "Pokročilé",
+    "desktopSettings": "Nastavení aplikace...",
+    "togglePerformanceOverlay": "Přepnout přehled výkonu",
+    "openAppFolder": "Otevřít složku aplikace",
+    "openLogsFolder": "Otevřít složku s logy",
+    "resetApp": "Obnovit aplikaci..."
+  },
+  "contextMenu": {
+    "undo": "Zpět",
+    "redo": "Znovu",
+    "cut": "Vyjmout",
+    "copy": "Kopírovat",
+    "paste": "Vložit",
+    "delete": "Smazat",
+    "selectAll": "Vybrat vše",
+    "addToDictionary": "Přidat do slovníku"
+  },
+  "tray": {
+    "show": "Zobrazit REVO",
+    "quit": "Ukončit REVO"
+  },
+  "hotkeyDescription": "Klávesová zkratka REVO: {{shortcut}}",
+  "removeDialog": {
+    "title": "Odebrat server",
+    "message": "Odebrat {{name}}? Na tomto zařízení budete z tohoto serveru odhlášeni.",
+    "confirm": "Odebrat",
+    "cancel": "Zrušit"
+  },
+  "resetDialog": {
+    "title": "Obnovit aplikaci?",
+    "message": "Tímto se odhlásíte ze všech serverů a z tohoto zařízení se smažou všechny uložené servery a nastavení. Aplikace se poté restartuje.",
+    "confirm": "Obnovit",
+    "cancel": "Zrušit"
+  },
+  "mediaDialog": {
+    "title": "Povolit serveru {{name}} používat mikrofon a kameru?",
+    "message": "{{name}} chce používat váš mikrofon a kameru, například pro připojení do hlasového kanálu. Jakmile to povolíte, u tohoto serveru se už znovu ptát nebudeme.",
+    "allow": "Povolit",
+    "deny": "Zamítnout"
+  },
+  "sourcePicker": {
+    "title": "Vyberte, co sdílet",
+    "screens": "Obrazovky",
+    "windows": "Okna"
+  },
+  "settings": {
+    "title": "Nastavení aplikace",
+    "general": "Obecné",
+    "autoStart": "Otevřít při spuštění",
+    "autoStartDescription": "Spustí REVO automaticky po přihlášení k počítači.",
+    "closeToTray": "Zavřít do oznamovací oblasti",
+    "closeToTrayDescription": "Po zavření okna nechat REVO běžet v oznamovací oblasti. Vypněte, pokud vaše prostředí oznamovací oblast nemá.",
+    "startToTray": "Spouštět minimalizovaně do lišty",
+    "startToTrayDescription": "Když se REVO otevře po přihlášení, nechat ho v oznamovací oblasti bez zobrazení okna. Znovu ho otevřete ikonou v oznamovací oblasti.",
+    "dynamicTrayIcon": "Logo serveru jako ikona aplikace",
+    "dynamicTrayIconDescription": "Zobrazí logo serveru, který si prohlížíte, na ikoně v oznamovací oblasti a na ikoně okna místo ikony REVOu.",
+    "connectAllOnStartup": "Připojit ke všem serverům při spuštění",
+    "connectAllOnStartupDescription": "Při otevření aplikace načte všechny servery na pozadí, takže dostáváte počty nepřečtených zpráv a oznámení ze všech. Využívá více paměti.",
+    "autoUpdate": "Instalovat aktualizace automaticky",
+    "autoUpdateDescription": "Stahovat nové verze aplikace na pozadí a nabídnout restart, jakmile bude některá připravena.",
+    "performance": "Výkon",
+    "spellcheck": "Kontrola pravopisu",
+    "spellcheckDescription": "Podtrhává chybně napsaná slova při psaní. Vypněte, pokud píšete v jazyce, který slovník nezná.",
+    "throttleHiddenServers": "Omezovat skryté servery",
+    "throttleHiddenServersDescription": "Zpomalí časovače a vykreslování serverů, které právě nesledujete. Šetří procesor a baterii, vypněte, pokud servery na pozadí nefungují správně.",
+    "gpuEncoding": "Používat kódování na GPU, pokud je to možné",
+    "gpuEncodingDescription": "Kódovat webkameru a sdílení obrazovky na grafické kartě, pokud to jde. Projeví se po restartu aplikace.",
+    "performanceOverlay": "Překryv výkonu",
+    "performanceOverlayDescription": "Zobrazí využití paměti a procesoru aplikací v malém okně.",
+    "togglePerformanceOverlay": "Přepnout překryv výkonu",
+    "screenShare": "Sdílení obrazovky",
+    "captureAllAudioOutputs": "Zachytávat zvuk ze všech výstupů",
+    "captureAllAudioOutputsDescription": "Sdílet i aplikace, které hrají přes virtuální výstup, například EasyEffects nebo filter chain. Zapněte, pokud diváci z vašeho streamu nic neslyší.",
+    "menuBar": "Panel nabídek",
+    "menuBarDescription": "Zobrazí nebo skryje panel nabídek okna. Můžete také použít Ctrl+Shift+M.",
+    "shortcuts": "Zkratky",
+    "shortcutsDescription": "Globální zkratky pro samotnou desktopovou aplikaci.",
+    "shortcut": {
+      "selectServer": "Přepnout na server 1 až 9",
+      "addServer": "Přidat server",
+      "toggleServerList": "Zobrazit nebo skrýt seznam serverů",
+      "toggleMenuBar": "Zobrazit nebo skrýt panel nabídek",
+      "togglePerformanceOverlay": "Přepnout překryv výkonu"
+    },
+    "updates": "Aktualizace",
+    "updatesDescription": "Udržujte aplikaci REVO aktuální.",
+    "currentVersion": "Aktuální verze",
+    "updateStatus": {
+      "unsupported": {
+        "title": "Aktualizace nejsou dostupné",
+        "description": "Toto sestavení aplikace se neumí samo aktualizovat. Nové verze stahujte ze stránky vydání."
+      },
+      "idle": {
+        "title": "Zatím nezkontrolováno",
+        "description": "Zkontrolujte, zda vyšla novější verze aplikace."
+      },
+      "checking": {
+        "title": "Hledání aktualizací",
+        "description": "Hledá se novější verze aplikace."
+      },
+      "up-to-date": {
+        "title": "Máte aktuální verzi",
+        "description": "Používáte nejnovější verzi aplikace."
+      },
+      "available": {
+        "title": "Je dostupná aktualizace",
+        "description": "Verzi {{version}} lze stáhnout.",
+        "manualDescription": "Vyšla verze {{version}}. Na macOS ji stáhněte a nainstalujte ručně."
+      },
+      "downloading": {
+        "title": "Stahování aktualizace",
+        "description": "Stahuje se verze {{version}}, {{percent}} %."
+      },
+      "ready": {
+        "title": "Aktualizace je připravena",
+        "description": "Verze {{version}} je stažená. Restartujte aplikaci pro instalaci."
+      },
+      "error": {
+        "title": "Kontrola aktualizací selhala",
+        "description": "Aktualizace se nepodařilo zkontrolovat. Ověřte připojení a zkuste to znovu."
+      }
+    },
+    "checkForUpdates": "Zkontrolovat aktualizace",
+    "downloadUpdate": "Stáhnout aktualizaci",
+    "installUpdate": "Restartovat a aktualizovat",
+    "latestVersion": "Nejnovější verze",
+    "unknownVersion": "Neznámá",
+    "appFolder": "Složka aplikace",
+    "appFolderDescription": "Kde aplikace uchovává vaše servery, přihlášení a nastavení.",
+    "openAppFolder": "Otevřít složku aplikace",
+    "logsFolder": "Složka s logy",
+    "logsFolderDescription": "Soubory s logy aplikace. Při nahlášení problému přiložte main.log.",
+    "openLogsFolder": "Otevřít složku s logy"
+  },
+  "updateDialog": {
+    "title": "Aktualizace je připravena",
+    "message": "REVO {{version}} byl stažen. Restartujte nyní pro instalaci, jinak se nainstaluje při příštím ukončení.",
+    "restart": "Restartovat nyní",
+    "later": "Později"
+  },
+  "manualUpdateDialog": {
+    "title": "Je dostupná aktualizace",
+    "message": "Vyšel REVO {{version}}. Aplikace pro macOS se zatím neumí aktualizovat sama, stáhněte novou verzi a nainstalujte ji ručně.",
+    "download": "Stáhnout"
+  },
+  "updateNotification": {
+    "title": "Je dostupná aktualizace",
+    "body": "Vyšel REVO {{version}}. Kliknutím otevřete nastavení aktualizací."
+  },
+  "serverPlaceholder": {
+    "loading": "Připojování k {{name}}...",
+    "errorTitle": "Nelze se připojit k {{name}}",
+    "errorDescription": "Server neodpovídá. Ověřte, že je online, a zkuste to znovu.",
+    "retry": "Zkusit znovu"
+  }
+}
