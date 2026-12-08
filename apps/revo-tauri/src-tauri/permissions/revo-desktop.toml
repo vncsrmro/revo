@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "revo-desktop"
+description = "Enable voice controls in the REVO main window."
+commands.allow = ["list_audio_sources", "get_selected_audio_source", "set_selected_audio_source", "start_app_audio", "keep_app_audio", "stop_app_audio", "set_hotkeys", "get_hotkey_capabilities", "update_voice_tray_state"]

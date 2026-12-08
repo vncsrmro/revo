@@ -1,0 +1,35 @@
+name: Build macOS Universal DMG
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/revo-tauri/**'
+      - '.github/workflows/macos-dmg.yml'
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust (Apple Silicon + Intel)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build Universal macOS DMG
+        working-directory: apps/revo-tauri
+        run: cargo tauri build --target universal-apple-darwin --bundles dmg
+
+      - name: Upload DMG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: revo-macos-universal-dmg
+          path: apps/revo-tauri/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
