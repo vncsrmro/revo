@@ -779,7 +779,7 @@
   "revoVoiceTransport": "Opus 96 kbit/s · 48 kHz · récupération des paquets perdus",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
   "deepFilterLoading": "Chargement du filtre vocal. La première utilisation peut prendre un instant.",
-  "voiceFilterName": "Voix claire",
+  "voiceFilterName": "ClearVoice by OFFTONE",
   "voiceFilterDescription": "Supprime le bruit et garde votre voix au même volume, même quand vous vous éloignez du micro. Fonctionne sur votre appareil.",
   "voiceFilterStrength": "Intensité",
   "voiceFilterStrengthDesc": "La quantité de bruit supprimée. Plus bas est plus naturel, plus haut est plus propre.",

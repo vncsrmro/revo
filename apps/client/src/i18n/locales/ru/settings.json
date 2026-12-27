@@ -788,7 +788,7 @@
   "revoVoiceTransport": "Opus 96 кбит/с · 48 кГц · восстановление потерянных пакетов",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
   "deepFilterLoading": "Загрузка голосового фильтра. Первый запуск может занять некоторое время.",
-  "voiceFilterName": "Чистый голос",
+  "voiceFilterName": "ClearVoice by OFFTONE",
   "voiceFilterDescription": "Убирает шум и держит ваш голос на одной громкости, даже когда вы отходите от микрофона. Работает на вашем устройстве.",
   "voiceFilterStrength": "Сила",
   "voiceFilterStrengthDesc": "Сколько шума убирается. Ниже звучит естественнее, выше звучит чище.",

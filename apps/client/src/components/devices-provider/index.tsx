@@ -239,17 +239,11 @@ const DevicesProvider = memo(({ children }: TDevicesProviderProps) => {
       let base: TDeviceSettings;
 
       if (savedSettings) {
-        const noiseSuppressionValues = Object.values(
-          NoiseSuppression
-        ) as string[];
-
         const rawNs = savedSettings.noiseSuppression as unknown;
         const noiseSuppression: NoiseSuppression =
-          noiseSuppressionValues.includes(rawNs as string)
-            ? (rawNs as NoiseSuppression)
-            : rawNs === true
-              ? NoiseSuppression.STANDARD
-              : NoiseSuppression.NONE;
+          rawNs === NoiseSuppression.NONE || rawNs === false
+            ? NoiseSuppression.NONE
+            : NoiseSuppression.VOZLIMPA;
 
         const restrictOwnAudio = defaultDeviceSettings.restrictOwnAudio
           ? (savedSettings.restrictOwnAudio ?? true)

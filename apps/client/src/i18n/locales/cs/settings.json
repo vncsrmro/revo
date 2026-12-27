@@ -779,7 +779,7 @@
   "revoVoiceTransport": "Opus 96 kb/s · 48 kHz · obnova ztracených paketů",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
   "deepFilterLoading": "Načítání hlasového filtru. První spuštění může chvíli trvat.",
-  "voiceFilterName": "Čistý hlas",
+  "voiceFilterName": "ClearVoice by OFFTONE",
   "voiceFilterDescription": "Odstraní hluk a drží váš hlas na stejné hlasitosti, i když se vzdálíte od mikrofonu. Běží ve vašem zařízení.",
   "voiceFilterStrength": "Síla",
   "voiceFilterStrengthDesc": "Kolik hluku zmizí. Nižší hodnota zní přirozeněji, vyšší čistěji.",

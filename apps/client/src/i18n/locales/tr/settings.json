@@ -732,7 +732,7 @@
   "revoVoiceTransport": "96 kbps Opus · 48 kHz · kayıp paket kurtarma",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
   "deepFilterLoading": "Ses filtresi yükleniyor. İlk kullanım biraz zaman alabilir.",
-  "voiceFilterName": "Temiz Ses",
+  "voiceFilterName": "ClearVoice by OFFTONE",
   "voiceFilterDescription": "Gürültüyü kaldırır ve mikrofondan uzaklaşsanız bile sesinizi aynı seviyede tutar. Cihazınızda çalışır.",
   "voiceFilterStrength": "Güç",
   "voiceFilterStrengthDesc": "Gürültünün ne kadarının gideceği. Düşük değer daha doğal, yüksek değer daha temiz duyulur.",

@@ -330,13 +330,14 @@ const Devices = memo(() => {
           <Group
             label={t('noiseSuppressionLabel')}
             className="my-4"
-            help={<SupressionHelp />}
-            description={t(
-              isVoiceFilter ? 'voiceFilterDescription' : 'deepFilterDescription'
-            )}
+            description={t('voiceFilterDescription')}
           >
             <Select
-              value={values.noiseSuppression}
+              value={
+                values.noiseSuppression === NoiseSuppression.NONE
+                  ? NoiseSuppression.NONE
+                  : NoiseSuppression.VOZLIMPA
+              }
               onValueChange={(value) =>
                 onChange('noiseSuppression', value as NoiseSuppression)
               }
@@ -351,18 +352,6 @@ const Devices = memo(() => {
                   </SelectItem>
                   <SelectItem value={NoiseSuppression.NONE}>
                     {t('noiseSuppressionNone')}
-                  </SelectItem>
-                  <SelectItem value={NoiseSuppression.STANDARD}>
-                    {t('standard')}
-                  </SelectItem>
-                  <SelectItem value={NoiseSuppression.DEEPFILTER}>
-                    DeepFilterNet3
-                  </SelectItem>
-                  <SelectItem value={NoiseSuppression.RNNOISE}>
-                    RNNoise ({t('experimental')})
-                  </SelectItem>
-                  <SelectItem value={NoiseSuppression.DTLN}>
-                    DTLN ({t('experimental')})
                   </SelectItem>
                 </SelectGroup>
               </SelectContent>

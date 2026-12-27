@@ -779,7 +779,7 @@
   "revoVoiceTransport": "96 kbps Opus · 48 kHz · 丢包恢复",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
   "deepFilterLoading": "正在加载语音滤波器。首次使用可能需要一些时间。",
-  "voiceFilterName": "纯净人声",
+  "voiceFilterName": "ClearVoice by OFFTONE",
   "voiceFilterDescription": "去除噪音，并在您远离麦克风时保持音量稳定。在您的设备上运行。",
   "voiceFilterStrength": "强度",
   "voiceFilterStrengthDesc": "去除多少噪音。较低更自然，较高更干净。",
