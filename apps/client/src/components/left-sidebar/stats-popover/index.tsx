@@ -23,6 +23,7 @@ type TStatsPopoverProps = {
 };
 
 const NOISE_SUPPRESSION_LABEL_KEYS: Record<NoiseSuppression, string> = {
+  [NoiseSuppression.VOZLIMPA]: 'settings:voiceFilterName',
   [NoiseSuppression.DEEPFILTER]: 'settings:noiseSuppressionDeepFilterName',
   [NoiseSuppression.NONE]: 'settings:noiseSuppressionNone',
   [NoiseSuppression.STANDARD]: 'settings:noiseSuppressionStandardName',

@@ -778,5 +778,20 @@
   "revoVoiceTitle": "Sua voz. Do seu jeito.",
   "revoVoiceTransport": "Opus 96 kbps · 48 kHz · recuperação de perda de pacotes",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
-  "deepFilterLoading": "Carregando o filtro de voz. O primeiro uso pode levar alguns instantes."
+  "deepFilterLoading": "Carregando o filtro de voz. O primeiro uso pode levar alguns instantes.",
+  "voiceFilterName": "Voz Limpa",
+  "voiceFilterDescription": "Tira o ruído e mantém sua voz no mesmo volume, mesmo quando você se afasta do microfone. Roda no seu dispositivo.",
+  "voiceFilterStrength": "Força",
+  "voiceFilterStrengthDesc": "Quanto do ruído sai. Mais baixo soa mais natural, mais alto soa mais limpo.",
+  "voiceFilterReach": "Alcance",
+  "voiceFilterReachDesc": "Quanto sua voz é levantada quando você está longe do microfone.",
+  "voiceFilterLeveling": "Manter meu volume",
+  "voiceFilterKeepLaughter": "Preservar risos e gritos",
+  "voiceFilterIsolation": "Só a minha voz",
+  "voiceFilterIsolationDesc": "Tira outras pessoas falando perto de você. Usa mais CPU e funciona melhor perto do microfone.",
+  "voiceFilterFallback": "O Voz Limpa não carregou. Usando RNNoise nesta sessão.",
+  "voiceFilterIsolationOff": "\"Só a minha voz\" foi desligado porque este computador não acompanhou.",
+  "voiceFilterBypassed": "O Voz Limpa foi pausado para manter seu áudio contínuo. Escolha RNNoise para um filtro mais leve.",
+  "recommended": "recomendado",
+  "noiseSuppressionUnavailable": "A supressão de ruído está indisponível. Seu microfone está sendo enviado sem filtro."
 }

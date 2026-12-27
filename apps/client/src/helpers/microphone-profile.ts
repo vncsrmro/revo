@@ -1,9 +1,23 @@
-import { NoiseSuppression } from '@/types';
+import { NoiseSuppression, type TVoiceFilterConfig } from '@/types';
 
 export const usesCustomNoiseSuppression = (mode: NoiseSuppression) =>
   mode === NoiseSuppression.RNNOISE ||
   mode === NoiseSuppression.DTLN ||
-  mode === NoiseSuppression.DEEPFILTER;
+  mode === NoiseSuppression.DEEPFILTER ||
+  mode === NoiseSuppression.VOZLIMPA;
+
+// voz limpa has its own pause handling. a fixed threshold in front of it would cut
+// whoever steps away from the microphone before the filter can raise their voice
+export const supportsNoiseGate = (mode: NoiseSuppression) =>
+  mode !== NoiseSuppression.VOZLIMPA;
+
+export const DEFAULT_VOICE_FILTER_CONFIG: TVoiceFilterConfig = {
+  strength: 70,
+  reach: 65,
+  leveling: true,
+  isolation: false,
+  keepLaughter: true
+};
 
 export const getMicrophoneProcessingConstraints = (
   mode: NoiseSuppression,

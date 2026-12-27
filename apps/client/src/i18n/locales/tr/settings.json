@@ -731,5 +731,20 @@
   "revoVoiceTitle": "Sesin. Senin ayarların.",
   "revoVoiceTransport": "96 kbps Opus · 48 kHz · kayıp paket kurtarma",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
-  "deepFilterLoading": "Ses filtresi yükleniyor. İlk kullanım biraz zaman alabilir."
+  "deepFilterLoading": "Ses filtresi yükleniyor. İlk kullanım biraz zaman alabilir.",
+  "voiceFilterName": "Temiz Ses",
+  "voiceFilterDescription": "Gürültüyü kaldırır ve mikrofondan uzaklaşsanız bile sesinizi aynı seviyede tutar. Cihazınızda çalışır.",
+  "voiceFilterStrength": "Güç",
+  "voiceFilterStrengthDesc": "Gürültünün ne kadarının gideceği. Düşük değer daha doğal, yüksek değer daha temiz duyulur.",
+  "voiceFilterReach": "Menzil",
+  "voiceFilterReachDesc": "Mikrofondan uzaktayken sesinizin ne kadar yükseltileceği.",
+  "voiceFilterLeveling": "Ses seviyemi sabit tut",
+  "voiceFilterKeepLaughter": "Kahkaha ve bağırmaları koru",
+  "voiceFilterIsolation": "Yalnızca benim sesim",
+  "voiceFilterIsolationDesc": "Yakınınızda konuşan diğer kişileri kaldırır. Daha fazla CPU kullanır ve mikrofona yakınken en iyi çalışır.",
+  "voiceFilterFallback": "Temiz Ses yüklenemedi. Bu oturumda RNNoise kullanılıyor.",
+  "voiceFilterIsolationOff": "Bu bilgisayar yetişemediği için \"Yalnızca benim sesim\" kapatıldı.",
+  "voiceFilterBypassed": "Sesinizin kesilmemesi için Temiz Ses duraklatıldı. Daha hafif bir filtre için RNNoise seçin.",
+  "recommended": "önerilen",
+  "noiseSuppressionUnavailable": "Gürültü engelleme kullanılamıyor. Mikrofonunuz filtresiz gönderiliyor."
 }

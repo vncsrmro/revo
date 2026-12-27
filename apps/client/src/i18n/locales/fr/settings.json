@@ -778,5 +778,20 @@
   "revoVoiceTitle": "Votre voix. Vos réglages.",
   "revoVoiceTransport": "Opus 96 kbit/s · 48 kHz · récupération des paquets perdus",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
-  "deepFilterLoading": "Chargement du filtre vocal. La première utilisation peut prendre un instant."
+  "deepFilterLoading": "Chargement du filtre vocal. La première utilisation peut prendre un instant.",
+  "voiceFilterName": "Voix claire",
+  "voiceFilterDescription": "Supprime le bruit et garde votre voix au même volume, même quand vous vous éloignez du micro. Fonctionne sur votre appareil.",
+  "voiceFilterStrength": "Intensité",
+  "voiceFilterStrengthDesc": "La quantité de bruit supprimée. Plus bas est plus naturel, plus haut est plus propre.",
+  "voiceFilterReach": "Portée",
+  "voiceFilterReachDesc": "L'amplification de votre voix quand vous êtes loin du micro.",
+  "voiceFilterLeveling": "Garder mon volume constant",
+  "voiceFilterKeepLaughter": "Préserver les rires et les cris",
+  "voiceFilterIsolation": "Seulement ma voix",
+  "voiceFilterIsolationDesc": "Supprime les autres personnes qui parlent près de vous. Utilise plus de CPU et marche mieux près du micro.",
+  "voiceFilterFallback": "Voix claire n'a pas pu se charger. RNNoise est utilisé pour cette session.",
+  "voiceFilterIsolationOff": "« Seulement ma voix » a été désactivé car cet ordinateur ne suivait pas.",
+  "voiceFilterBypassed": "Voix claire a été mis en pause pour garder un son continu. Choisissez RNNoise pour un filtre plus léger.",
+  "recommended": "recommandé",
+  "noiseSuppressionUnavailable": "La suppression du bruit est indisponible. Votre micro est envoyé sans filtre."
 }

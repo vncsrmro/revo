@@ -14,12 +14,13 @@ import {
   postNoiseGateWorkletConfig
 } from '@/helpers/audio-worklet/noise-gate-worklet';
 import { createNsChain } from '@/helpers/audio-worklet/ns-worklet';
+import { postVozLimpaConfig } from '@/helpers/audio-worklet/vozlimpa-worklet';
 
 import {
   getMicrophoneProcessingConstraints,
   usesCustomNoiseSuppression
 } from '@/helpers/microphone-profile';
-import { NoiseSuppression } from '@/types';
+import { NoiseSuppression, type TVoiceFilterConfig } from '@/types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type TPermissionState = 'unknown' | 'granted' | 'denied';
@@ -30,6 +31,7 @@ type TUseMicrophoneTestParams = {
   autoGainControl: boolean;
   echoCancellation: boolean;
   noiseSuppression: NoiseSuppression;
+  voiceFilter: TVoiceFilterConfig;
   noiseGateEnabled: boolean;
   noiseGateThresholdDb: number;
 };
@@ -75,6 +77,7 @@ const useMicrophoneTest = ({
   autoGainControl,
   echoCancellation,
   noiseSuppression,
+  voiceFilter,
   noiseGateEnabled,
   noiseGateThresholdDb
 }: TUseMicrophoneTestParams) => {
@@ -86,6 +89,8 @@ const useMicrophoneTest = ({
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const nsAudioContextsRef = useRef<AudioContext[]>([]);
+  const nsNodeRef = useRef<AudioWorkletNode | null>(null);
+  const voiceFilterRef = useRef(voiceFilter);
   const meterIntervalRef = useRef<number | null>(null);
   const meterWorkletNodeRef = useRef<AudioWorkletNode | null>(null);
   const noiseGateWorkletNodeRef = useRef<AudioWorkletNode | null>(null);
@@ -164,6 +169,7 @@ const useMicrophoneTest = ({
 
     nsAudioContextsRef.current.forEach((ctx) => ctx.close());
     nsAudioContextsRef.current = [];
+    nsNodeRef.current = null;
 
     audioLevelRef.current = 0;
   }, [stopStreamTracks]);
@@ -271,9 +277,14 @@ const useMicrophoneTest = ({
 
         if (usesCustomNoiseSuppression(noiseSuppression)) {
           try {
-            const chain = await createNsChain(noiseSuppression, stream);
+            const chain = await createNsChain(
+              noiseSuppression,
+              stream,
+              voiceFilterRef.current
+            );
 
             nsAudioContextsRef.current = chain.contexts;
+            nsNodeRef.current = chain.node ?? null;
 
             processedStream = new MediaStream([chain.outputTrack]);
           } catch (nsError) {
@@ -503,6 +514,15 @@ const useMicrophoneTest = ({
     setIsTesting(false);
     cleanup();
   }, [cleanup]);
+
+  // the sliders are heard while the test is running, before saving
+  useEffect(() => {
+    voiceFilterRef.current = voiceFilter;
+
+    if (nsNodeRef.current) {
+      postVozLimpaConfig(nsNodeRef.current, voiceFilter);
+    }
+  }, [voiceFilter]);
 
   useEffect(() => {
     noiseGateEnabledRef.current = noiseGateEnabled;

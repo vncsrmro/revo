@@ -63,8 +63,18 @@ export enum NoiseSuppression {
   STANDARD = 'standard',
   RNNOISE = 'rnnoise',
   DTLN = 'dtln',
-  DEEPFILTER = 'deepfilter'
+  DEEPFILTER = 'deepfilter',
+  VOZLIMPA = 'vozlimpa'
 }
+
+// live controls of the voz limpa filter, 0-100 where numeric
+export type TVoiceFilterConfig = {
+  strength: number;
+  reach: number;
+  leveling: boolean;
+  isolation: boolean;
+  keepLaughter: boolean;
+};
 
 export type TDeviceSettings = {
   microphoneId: string | undefined;
@@ -74,6 +84,7 @@ export type TDeviceSettings = {
   webcamFramerate: number;
   echoCancellation: boolean;
   noiseSuppression: NoiseSuppression;
+  voiceFilter: TVoiceFilterConfig;
   autoGainControl: boolean;
   noiseGateEnabled: boolean;
   noiseGateThresholdDb: number;

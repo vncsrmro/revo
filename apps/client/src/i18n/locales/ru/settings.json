@@ -787,5 +787,20 @@
   "revoVoiceTitle": "Ваш голос. Ваши настройки.",
   "revoVoiceTransport": "Opus 96 кбит/с · 48 кГц · восстановление потерянных пакетов",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
-  "deepFilterLoading": "Загрузка голосового фильтра. Первый запуск может занять некоторое время."
+  "deepFilterLoading": "Загрузка голосового фильтра. Первый запуск может занять некоторое время.",
+  "voiceFilterName": "Чистый голос",
+  "voiceFilterDescription": "Убирает шум и держит ваш голос на одной громкости, даже когда вы отходите от микрофона. Работает на вашем устройстве.",
+  "voiceFilterStrength": "Сила",
+  "voiceFilterStrengthDesc": "Сколько шума убирается. Ниже звучит естественнее, выше звучит чище.",
+  "voiceFilterReach": "Дальность",
+  "voiceFilterReachDesc": "Насколько усиливается голос, когда вы далеко от микрофона.",
+  "voiceFilterLeveling": "Держать мою громкость",
+  "voiceFilterKeepLaughter": "Сохранять смех и крики",
+  "voiceFilterIsolation": "Только мой голос",
+  "voiceFilterIsolationDesc": "Убирает других людей, говорящих рядом. Требует больше CPU и лучше работает близко к микрофону.",
+  "voiceFilterFallback": "Не удалось загрузить «Чистый голос». В этой сессии используется RNNoise.",
+  "voiceFilterIsolationOff": "Режим «Только мой голос» отключён: компьютер не успевал.",
+  "voiceFilterBypassed": "«Чистый голос» приостановлен, чтобы звук не прерывался. Для более лёгкого фильтра выберите RNNoise.",
+  "recommended": "рекомендуется",
+  "noiseSuppressionUnavailable": "Шумоподавление недоступно. Микрофон передаётся без фильтра."
 }

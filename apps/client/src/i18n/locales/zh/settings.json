@@ -778,5 +778,20 @@
   "revoVoiceTitle": "你的声音，你来掌控。",
   "revoVoiceTransport": "96 kbps Opus · 48 kHz · 丢包恢复",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
-  "deepFilterLoading": "正在加载语音滤波器。首次使用可能需要一些时间。"
+  "deepFilterLoading": "正在加载语音滤波器。首次使用可能需要一些时间。",
+  "voiceFilterName": "纯净人声",
+  "voiceFilterDescription": "去除噪音，并在您远离麦克风时保持音量稳定。在您的设备上运行。",
+  "voiceFilterStrength": "强度",
+  "voiceFilterStrengthDesc": "去除多少噪音。较低更自然，较高更干净。",
+  "voiceFilterReach": "拾音距离",
+  "voiceFilterReachDesc": "当您远离麦克风时，声音提升的幅度。",
+  "voiceFilterLeveling": "保持我的音量稳定",
+  "voiceFilterKeepLaughter": "保留笑声和喊声",
+  "voiceFilterIsolation": "仅我的声音",
+  "voiceFilterIsolationDesc": "去除您身边其他人的说话声。占用更多 CPU，靠近麦克风时效果最佳。",
+  "voiceFilterFallback": "纯净人声无法加载。本次会话使用 RNNoise。",
+  "voiceFilterIsolationOff": "由于此电脑性能不足，“仅我的声音”已关闭。",
+  "voiceFilterBypassed": "为保持音频连续，纯净人声已暂停。请选择 RNNoise 以使用更轻的滤波器。",
+  "recommended": "推荐",
+  "noiseSuppressionUnavailable": "噪音抑制不可用。您的麦克风正在以未过滤的方式发送。"
 }

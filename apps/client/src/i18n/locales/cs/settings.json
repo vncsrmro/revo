@@ -778,5 +778,20 @@
   "revoVoiceTitle": "Váš hlas. Vaše nastavení.",
   "revoVoiceTransport": "Opus 96 kb/s · 48 kHz · obnova ztracených paketů",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
-  "deepFilterLoading": "Načítání hlasového filtru. První spuštění může chvíli trvat."
+  "deepFilterLoading": "Načítání hlasového filtru. První spuštění může chvíli trvat.",
+  "voiceFilterName": "Čistý hlas",
+  "voiceFilterDescription": "Odstraní hluk a drží váš hlas na stejné hlasitosti, i když se vzdálíte od mikrofonu. Běží ve vašem zařízení.",
+  "voiceFilterStrength": "Síla",
+  "voiceFilterStrengthDesc": "Kolik hluku zmizí. Nižší hodnota zní přirozeněji, vyšší čistěji.",
+  "voiceFilterReach": "Dosah",
+  "voiceFilterReachDesc": "O kolik se zesílí váš hlas, když jste daleko od mikrofonu.",
+  "voiceFilterLeveling": "Udržovat moji hlasitost",
+  "voiceFilterKeepLaughter": "Zachovat smích a křik",
+  "voiceFilterIsolation": "Jen můj hlas",
+  "voiceFilterIsolationDesc": "Odstraní další lidi mluvící poblíž. Používá více CPU a funguje nejlépe blízko mikrofonu.",
+  "voiceFilterFallback": "Čistý hlas se nepodařilo načíst. Pro tuto relaci se používá RNNoise.",
+  "voiceFilterIsolationOff": "Volba „Jen můj hlas“ byla vypnuta, protože tento počítač nestíhal.",
+  "voiceFilterBypassed": "Čistý hlas byl pozastaven, aby zvuk zůstal plynulý. Pro lehčí filtr zvolte RNNoise.",
+  "recommended": "doporučeno",
+  "noiseSuppressionUnavailable": "Potlačení hluku není k dispozici. Mikrofon se odesílá bez filtru."
 }

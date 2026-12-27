@@ -14,7 +14,10 @@ import {
   subscribeNoiseGateWorkletAvailability
 } from '@/helpers/audio-worklet/noise-gate-worklet';
 import { isDesktopApp } from '@/helpers/is-desktop-app';
-import { usesCustomNoiseSuppression } from '@/helpers/microphone-profile';
+import {
+  supportsNoiseGate,
+  usesCustomNoiseSuppression
+} from '@/helpers/microphone-profile';
 import { CoreHotkeyAction } from '@/lib/hotkeys/actions';
 import { NoiseSuppression, Resolution, type TDeviceSettings } from '@/types';
 import {
@@ -48,6 +51,7 @@ import { useWebcamTest } from './hooks/use-webcam-test';
 import { MicModeGroup } from './mic-mode-group';
 import { MicrophoneTestLevelBar } from './microphone-test-level-bar';
 import { SupressionHelp } from './supression-help';
+import { VoiceFilterControls } from './voice-filter-controls';
 
 const DEFAULT_NAME = 'default';
 
@@ -82,6 +86,9 @@ const Devices = memo(() => {
     getNoiseGateWorkletAvailabilitySnapshot
   );
   const isNoiseGateAvailable = noiseGateWorkletAvailability.available;
+  const isVoiceFilter = values.noiseSuppression === NoiseSuppression.VOZLIMPA;
+  const isNoiseGateUsable =
+    isNoiseGateAvailable && supportsNoiseGate(values.noiseSuppression);
 
   const {
     testAudioRef,
@@ -98,7 +105,9 @@ const Devices = memo(() => {
     autoGainControl: !!values.autoGainControl,
     echoCancellation: !!values.echoCancellation,
     noiseSuppression: values.noiseSuppression,
-    noiseGateEnabled: !!values.noiseGateEnabled,
+    voiceFilter: values.voiceFilter,
+    noiseGateEnabled:
+      !!values.noiseGateEnabled && supportsNoiseGate(values.noiseSuppression),
     noiseGateThresholdDb:
       values.noiseGateThresholdDb ?? MICROPHONE_GATE_DEFAULT_THRESHOLD_DB
   });
@@ -322,7 +331,9 @@ const Devices = memo(() => {
             label={t('noiseSuppressionLabel')}
             className="my-4"
             help={<SupressionHelp />}
-            description={t('deepFilterDescription')}
+            description={t(
+              isVoiceFilter ? 'voiceFilterDescription' : 'deepFilterDescription'
+            )}
           >
             <Select
               value={values.noiseSuppression}
@@ -335,6 +346,9 @@ const Devices = memo(() => {
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
+                  <SelectItem value={NoiseSuppression.VOZLIMPA}>
+                    {t('voiceFilterName')} ({t('recommended')})
+                  </SelectItem>
                   <SelectItem value={NoiseSuppression.NONE}>
                     {t('noiseSuppressionNone')}
                   </SelectItem>
@@ -354,6 +368,13 @@ const Devices = memo(() => {
               </SelectContent>
             </Select>
           </Group>
+
+          {isVoiceFilter && (
+            <VoiceFilterControls
+              value={values.voiceFilter}
+              onChange={(value) => onChange('voiceFilter', value)}
+            />
+          )}
 
           <div className="flex items-center gap-4">
             <Group label={t('echoCancellationLabel')}>
@@ -387,8 +408,11 @@ const Devices = memo(() => {
 
             <Group label={t('noiseGateLabel')}>
               <Switch
-                checked={values.noiseGateEnabled}
-                disabled={!isNoiseGateAvailable}
+                checked={
+                  values.noiseGateEnabled &&
+                  supportsNoiseGate(values.noiseSuppression)
+                }
+                disabled={!isNoiseGateUsable}
                 onCheckedChange={(checked) =>
                   onChange('noiseGateEnabled', checked)
                 }
@@ -442,8 +466,11 @@ const Devices = memo(() => {
 
           <MicrophoneTestLevelBar
             isTesting={isTesting}
-            noiseGateEnabled={values.noiseGateEnabled}
-            noiseGateControlsDisabled={!isNoiseGateAvailable}
+            noiseGateEnabled={
+              values.noiseGateEnabled &&
+              supportsNoiseGate(values.noiseSuppression)
+            }
+            noiseGateControlsDisabled={!isNoiseGateUsable}
             noiseGateThresholdDb={values.noiseGateThresholdDb}
             onThresholdChange={(value) =>
               onChange('noiseGateThresholdDb', value)

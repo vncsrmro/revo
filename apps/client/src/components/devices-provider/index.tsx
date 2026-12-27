@@ -2,6 +2,7 @@ import { MICROPHONE_GATE_DEFAULT_THRESHOLD_DB } from '@/helpers/audio-gate';
 import { voiceLogger } from '@/helpers/browser-logger';
 import { getRestrictOwnAudioSupport } from '@/helpers/get-display-media-support';
 import { isDesktopApp } from '@/helpers/is-desktop-app';
+import { DEFAULT_VOICE_FILTER_CONFIG } from '@/helpers/microphone-profile';
 import {
   getLocalStorageItemAsJSON,
   LocalStorageKey,
@@ -35,7 +36,8 @@ const getDefaultDeviceSettings = (): TDeviceSettings => ({
   webcamResolution: Resolution['720p'],
   webcamFramerate: 30,
   echoCancellation: true,
-  noiseSuppression: NoiseSuppression.RNNOISE,
+  noiseSuppression: NoiseSuppression.VOZLIMPA,
+  voiceFilter: DEFAULT_VOICE_FILTER_CONFIG,
   autoGainControl: false,
   noiseGateEnabled: false,
   noiseGateThresholdDb: MICROPHONE_GATE_DEFAULT_THRESHOLD_DB,
@@ -257,6 +259,10 @@ const DevicesProvider = memo(({ children }: TDevicesProviderProps) => {
           ...defaultDeviceSettings,
           ...savedSettings,
           noiseSuppression,
+          voiceFilter: {
+            ...defaultDeviceSettings.voiceFilter,
+            ...savedSettings.voiceFilter
+          },
           restrictOwnAudio
         };
       } else {

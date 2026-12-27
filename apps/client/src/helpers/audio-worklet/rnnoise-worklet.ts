@@ -48,16 +48,8 @@ const createRnnoiseChain = async (
     throw new Error('AudioWorklet is not supported in this browser');
   }
 
-  const nativeSampleRate =
-    inputStream.getAudioTracks()[0]?.getSettings().sampleRate ?? 48000;
-
-  if (nativeSampleRate !== RNNOISE_SAMPLE_RATE) {
-    throw new Error(
-      `RNNoise requires a 48kHz audio context (got ${nativeSampleRate}Hz)`
-    );
-  }
-
-  const ctx = new AudioContext({ sampleRate: nativeSampleRate });
+  // the browser resamples a microphone that runs at another rate (bluetooth, 44.1 kHz)
+  const ctx = new AudioContext({ sampleRate: RNNOISE_SAMPLE_RATE });
   await ensureWorkletLoaded(ctx);
 
   // outputChannelCount: [2] allocates a second output channel buffer so the

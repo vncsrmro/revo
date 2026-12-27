@@ -2,6 +2,7 @@ import { NoiseSuppression } from '@/types';
 import { describe, expect, it } from 'bun:test';
 import {
   getMicrophoneProcessingConstraints,
+  supportsNoiseGate,
   usesCustomNoiseSuppression,
   VOICE_OPUS_OPTIONS
 } from '../microphone-profile';
@@ -10,7 +11,8 @@ describe('microphone processing profile', () => {
   for (const mode of [
     NoiseSuppression.RNNOISE,
     NoiseSuppression.DTLN,
-    NoiseSuppression.DEEPFILTER
+    NoiseSuppression.DEEPFILTER,
+    NoiseSuppression.VOZLIMPA
   ]) {
     it(`does not stack browser gain or denoising on ${mode}`, () => {
       const constraints = getMicrophoneProcessingConstraints(mode, true, true);
@@ -49,6 +51,11 @@ describe('microphone processing profile', () => {
       getMicrophoneProcessingConstraints(NoiseSuppression.DTLN, false, true)
         .sampleRate
     ).toEqual({ ideal: 16000 });
+  });
+  it('never puts the fixed gate in front of voz limpa', () => {
+    expect(supportsNoiseGate(NoiseSuppression.VOZLIMPA)).toBe(false);
+    expect(supportsNoiseGate(NoiseSuppression.RNNOISE)).toBe(true);
+    expect(supportsNoiseGate(NoiseSuppression.NONE)).toBe(true);
   });
   it('keeps voice mono with loss recovery and a 20ms packet time', () => {
     expect(VOICE_OPUS_OPTIONS.opusStereo).toBe(false);

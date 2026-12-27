@@ -778,5 +778,20 @@
   "revoVoiceTitle": "Your voice. Your setup.",
   "revoVoiceTransport": "96 kbps Opus · 48 kHz · packet loss recovery",
   "noiseSuppressionDeepFilterName": "DeepFilterNet3",
-  "deepFilterLoading": "Loading the voice filter. The first use may take a moment."
+  "deepFilterLoading": "Loading the voice filter. The first use may take a moment.",
+  "voiceFilterName": "Clear Voice",
+  "voiceFilterDescription": "Removes noise and keeps your voice at the same volume, even when you step away from the microphone. Runs on your device.",
+  "voiceFilterStrength": "Strength",
+  "voiceFilterStrengthDesc": "How much of the noise goes away. Lower sounds more natural, higher sounds cleaner.",
+  "voiceFilterReach": "Reach",
+  "voiceFilterReachDesc": "How much your voice is raised when you are far from the microphone.",
+  "voiceFilterLeveling": "Keep my volume steady",
+  "voiceFilterKeepLaughter": "Keep laughter and shouts",
+  "voiceFilterIsolation": "Only my voice",
+  "voiceFilterIsolationDesc": "Removes other people talking near you. Uses more CPU and works best close to the microphone.",
+  "voiceFilterFallback": "Clear Voice could not load. Using RNNoise for this session.",
+  "voiceFilterIsolationOff": "\"Only my voice\" was turned off because this computer could not keep up.",
+  "voiceFilterBypassed": "Clear Voice was paused to keep your audio continuous. Choose RNNoise for a lighter filter.",
+  "recommended": "recommended",
+  "noiseSuppressionUnavailable": "Noise suppression is unavailable. Your microphone is being sent without a filter."
 }
