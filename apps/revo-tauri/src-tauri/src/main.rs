@@ -236,6 +236,9 @@ async fn tokio_sleep(duration: Duration) {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            tray::show_main_window(app);
+        }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(tray::TrayManager::default())
         .manage(hotkeys::HotkeyManager::default())
@@ -317,6 +320,8 @@ fn main() {
                     thread::sleep(Duration::from_secs(10));
                     if let Some(splash) = fallback_handle.get_webview_window("splash") {
                         let _ = splash.close();
+                    } else {
+                        return;
                     }
                     if let Some(main_win) = fallback_handle.get_webview_window("main") {
                         let _ = main_win.show();
