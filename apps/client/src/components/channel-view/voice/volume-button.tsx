@@ -77,7 +77,7 @@ const VolumeButton = memo(
               value={[volume]}
               onValueChange={handleVolumeChange}
               min={0}
-              max={100}
+              max={200}
               step={1}
               className="flex-1 cursor-pointer"
             />

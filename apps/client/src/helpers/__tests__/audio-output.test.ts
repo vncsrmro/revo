@@ -9,7 +9,7 @@ const createAudioElement = (sinkId: string, fail = false) => {
     setSinkId: async (deviceId: string) => {
       calls.push(deviceId);
 
-      if (fail) throw new Error('NotFoundError');
+      if (fail && deviceId) throw new Error('NotFoundError');
 
       element.sinkId = deviceId;
     }
@@ -46,6 +46,12 @@ describe('applyAudioOutputDevice', () => {
     expect(calls).toEqual(['speaker-1']);
   });
 
+  test('recovers from a disconnected headset using the default output', async () => {
+    const { element, calls } = createAudioElement('old', true);
+    expect(await applyAudioOutputDevice(element, 'missing', false)).toBe(false);
+    expect(calls).toEqual(['missing', '']);
+    expect(element.sinkId).toBe('');
+  });
   test('reports failure when the browser rejects the device', async () => {
     const { element } = createAudioElement('', true);
 

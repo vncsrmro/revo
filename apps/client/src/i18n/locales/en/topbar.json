@@ -1,4 +1,10 @@
 {
+  "windowsVolume": "REVO in Windows mixer · {{level}}%",
+  "lowMixer": "Low volume. Check REVO under Settings → System → Sound → Volume mixer.",
+  "voiceMaster": "All voices",
+  "presence": "Presence (3 kHz)",
+  "limit": "Soften voice peaks",
+  "playbackFailed": "Could not play audio as configured. Check your output and voice volume.",
   "closeVoiceChat": "Close Voice Chat",
   "openVoiceChat": "Open Voice Chat",
   "closeMembersSidebar": "Close Members Sidebar",

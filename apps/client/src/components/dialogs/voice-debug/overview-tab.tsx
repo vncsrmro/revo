@@ -1,3 +1,4 @@
+import { PlaybackLevel } from '@/components/top-bar/playback-level';
 import type {
   TVoiceDebugConsumer,
   TVoiceDebugEvent,
@@ -279,6 +280,7 @@ const OverviewTab = memo(
         <Pill label="device codecs" value={snapshot.deviceCodecs.length} />
       </div>
 
+      <PlaybackLevel />
       <Section title="connection">
         {!connectionEvents.length && (
           <p className="font-mono text-[11px] text-muted-foreground">

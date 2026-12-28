@@ -1,4 +1,10 @@
 {
+  "windowsVolume": "REVO no mixer do Windows · {{level}}%",
+  "lowMixer": "Volume baixo. Confira o REVO em Configurações → Sistema → Som → Mixer de volume.",
+  "voiceMaster": "Todas as vozes",
+  "presence": "Presença (3 kHz)",
+  "limit": "Suavizar picos de voz",
+  "playbackFailed": "Não foi possível reproduzir o áudio como configurado. Confira a saída e o volume da voz.",
   "closeVoiceChat": "Fechar Chat de Voz",
   "openVoiceChat": "Abrir Chat de Voz",
   "closeMembersSidebar": "Fechar Barra de Membros",

@@ -17,6 +17,7 @@ import {
 import { Headphones, Monitor, Volume2, VolumeX } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PlaybackLevel } from './playback-level';
 
 type AudioStreamControlProps = {
   userId?: number;
@@ -45,55 +46,77 @@ type AudioStream = {
 const AudioStreamControl = memo(
   ({ userId, volumeKey, type, name }: AudioStreamControlProps) => {
     const user = useUserById(userId || 0);
-    const { getVolume, setVolume, toggleMute } = useVolumeControl();
+    const { t } = useTranslation('topbar');
+    const { volumes, getVolume, setVolume, toggleMute } = useVolumeControl();
     const volume = getVolume(volumeKey);
+    const eqKey = 'presence-' + volumeKey;
+    const presence = volumes[eqKey] ?? 0;
     const isMuted = volume === 0;
 
     return (
-      <div className="flex items-center gap-3 py-2">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          {userId && user ? (
-            <UserAvatar userId={user.id} className="h-6 w-6" />
-          ) : (
-            <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
-              <Headphones className="h-3 w-3 text-muted-foreground" />
-            </div>
-          )}
-          <span className="text-sm truncate flex-1">{name}</span>
-          {type === AudioStreamType.ScreenShare && (
-            <Monitor className="h-3 w-3 text-muted-foreground" />
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => toggleMute(volumeKey)}
-            className="h-6 w-6 p-0"
-          >
-            {isMuted ? (
-              <VolumeX className="h-4 w-4 text-muted-foreground" />
+      <div>
+        <div className="flex items-center gap-3 py-2">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            {userId && user ? (
+              <UserAvatar userId={user.id} className="h-6 w-6" />
             ) : (
-              <Volume2 className="h-4 w-4" />
+              <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                <Headphones className="h-3 w-3 text-muted-foreground" />
+              </div>
             )}
-          </Button>
-
-          <div className="w-24">
-            <Slider
-              value={[volume]}
-              onValueChange={(values) => setVolume(volumeKey, values[0] || 0)}
-              min={0}
-              max={100}
-              step={1}
-              className="cursor-pointer"
-            />
+            <span className="text-sm truncate flex-1">{name}</span>
+            {type === AudioStreamType.ScreenShare && (
+              <Monitor className="h-3 w-3 text-muted-foreground" />
+            )}
           </div>
 
-          <span className="text-xs text-muted-foreground w-8 text-right">
-            {volume}%
-          </span>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => toggleMute(volumeKey)}
+              className="h-6 w-6 p-0"
+            >
+              {isMuted ? (
+                <VolumeX className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
+            </Button>
+
+            <div className="w-24">
+              <Slider
+                value={[volume]}
+                onValueChange={(values) => setVolume(volumeKey, values[0] || 0)}
+                min={0}
+                max={200}
+                step={1}
+                className="cursor-pointer"
+              />
+            </div>
+
+            <span className="text-xs text-muted-foreground w-8 text-right">
+              {volume}%
+            </span>
+          </div>
         </div>
+        {type === AudioStreamType.Voice && (
+          <details className="text-xs text-muted-foreground pb-2">
+            <summary className="cursor-pointer">
+              {t('presence')} · {presence} dB
+            </summary>
+            <input
+              type="range"
+              aria-label={t('presence') + ' ' + name}
+              className="w-full"
+              min={-6}
+              max={6}
+              step={1}
+              value={presence}
+              onChange={(event) => setVolume(eqKey, event.target.valueAsNumber)}
+            />
+          </details>
+        )}
       </div>
     );
   }
@@ -103,9 +126,16 @@ const VolumeController = memo(({ channelId }: VolumeControllerProps) => {
   const { t } = useTranslation('topbar');
   const voiceUsers = useVoiceUsersByChannelId(channelId);
   const externalAudioStreams = useVoiceChannelAudioExternalStreams(channelId);
-  const { getUserVolumeKey, getUserScreenVolumeKey, getExternalVolumeKey } =
-    useVolumeControl();
+  const {
+    volumes,
+    getVolume,
+    setVolume,
+    getUserVolumeKey,
+    getUserScreenVolumeKey,
+    getExternalVolumeKey
+  } = useVolumeControl();
   const ownUserId = useOwnUserId();
+  const master = getVolume('voice-master');
   const audioStreams = useMemo(() => {
     const streams: AudioStream[] = [];
 
@@ -162,7 +192,10 @@ const VolumeController = memo(({ channelId }: VolumeControllerProps) => {
           </Tooltip>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80">
+      <PopoverContent
+        align="end"
+        className="w-96 max-w-[95vw] max-h-[80vh] overflow-y-auto"
+      >
         <div className="space-y-2">
           <div className="flex items-center justify-between mb-3">
             <h4 className="font-medium text-sm">{t('audioControls')}</h4>
@@ -171,6 +204,31 @@ const VolumeController = memo(({ channelId }: VolumeControllerProps) => {
             </span>
           </div>
 
+          <PlaybackLevel />
+          <div className="space-y-2 border-b pb-3 text-xs">
+            <div className="flex justify-between">
+              <span>{t('voiceMaster')}</span>
+              <span>{master}%</span>
+            </div>
+            <Slider
+              aria-label={t('voiceMaster')}
+              value={[master]}
+              onValueChange={([v]) => setVolume('voice-master', v ?? 100)}
+              min={0}
+              max={100}
+              step={1}
+            />
+            <label className="flex gap-2">
+              <input
+                type="checkbox"
+                checked={volumes['voice-limit'] === 1}
+                onChange={(e) =>
+                  setVolume('voice-limit', Number(e.target.checked))
+                }
+              />
+              {t('limit')}
+            </label>
+          </div>
           <div className="space-y-1 max-h-96 overflow-y-auto">
             {audioStreams.map((stream) => (
               <AudioStreamControl

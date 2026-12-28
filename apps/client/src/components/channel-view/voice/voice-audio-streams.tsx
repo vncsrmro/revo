@@ -7,7 +7,7 @@ type TVoiceUserAudioStreamProps = {
 };
 
 const VoiceUserAudioStream = memo(({ userId }: TVoiceUserAudioStreamProps) => {
-  const { audioRef, hasAudioStream } = useVoiceRefs(userId);
+  const { audioRef, hasAudioStream } = useVoiceRefs(userId, undefined, 'voice');
 
   return (
     <>
