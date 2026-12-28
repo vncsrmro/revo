@@ -38,6 +38,7 @@ import { PinButton } from './pin-button';
 import { QualityButton } from './quality-button';
 import { VoiceReactions } from './voice-reactions';
 import { VolumeButton } from './volume-button';
+import { WatchScreenButton } from './watch-screen-button';
 
 type TVoiceUserCardProps = {
   userId: number;
@@ -175,6 +176,9 @@ const VoiceUserCard = memo(
                 density.inset
               )}
             >
+              {voiceUser.state.sharingScreen && !isOwnUser && (
+                <WatchScreenButton userId={userId} />
+              )}
               <PluginSlotRenderer
                 slotId={PluginSlot.VOICE_USER_CARD}
                 props={pluginSlotProps}
@@ -238,11 +242,7 @@ const VoiceUserCard = memo(
                 density.inset
               )}
             >
-              <div
-                className={cn(
-                  cardBadgeClass(isCompact)
-                )}
-              >
+              <div className={cn(cardBadgeClass(isCompact))}>
                 {voiceUser.state.micMuted && !voiceUser.state.soundMuted && (
                   <span title={micTitle}>
                     <MicOff

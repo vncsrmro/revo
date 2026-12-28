@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { WatchScreenButton } from '../channel-view/voice/watch-screen-button';
 import { PluginSlotRenderer } from '../plugin-slot-renderer';
 import { UserPopover } from '../user-popover';
 import { VOICE_USER_DND_MIME } from './helpers';
@@ -124,7 +125,10 @@ const VoiceUser = memo(
             <Video className="h-3 w-3 text-blue-500" />
           )}
 
-          {user.state.sharingScreen && (
+          {user.state.sharingScreen && isOwnChannel && !isOwnUser && (
+            <WatchScreenButton userId={user.id} channelId={channelId} />
+          )}
+          {user.state.sharingScreen && (!isOwnChannel || isOwnUser) && (
             <Monitor className="h-3 w-3 text-purple-500" />
           )}
         </div>

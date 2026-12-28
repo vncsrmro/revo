@@ -7,6 +7,7 @@ import type {
   RtpCodecCapability
 } from 'mediasoup-client/types';
 import {
+  getInitialStreamPaused,
   getOwnedExternalVolumeKeys,
   getPreferredScreenCodec,
   getUserScreenVolumeKey,
@@ -170,5 +171,17 @@ describe('getPreferredScreenCodec', () => {
 
   test('should return nothing before the device is loaded', () => {
     expect(getPreferredScreenCodec(null, VideoCodec.VP9)).toBeUndefined();
+  });
+});
+
+describe('screen sharing requires a new choice', () => {
+  for (const kind of [StreamKind.SCREEN, StreamKind.SCREEN_AUDIO]) {
+    test('starts paused regardless of defaults for ' + kind, () => {
+      expect(getInitialStreamPaused(7, kind, false)).toBe(true);
+      expect(getInitialStreamPaused(7, kind, true)).toBe(true);
+    });
+  }
+  test('keeps voice independent', () => {
+    expect(getInitialStreamPaused(7, StreamKind.AUDIO, true)).toBe(false);
   });
 });

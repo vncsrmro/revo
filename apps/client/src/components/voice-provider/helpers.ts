@@ -115,6 +115,8 @@ const getInitialStreamPaused = (
   kind: StreamKind,
   pauseByDefault: boolean
 ) => {
+  if (kind === StreamKind.SCREEN || kind === StreamKind.SCREEN_AUDIO)
+    return true;
   if (!isPausableStreamKind(kind)) return false;
 
   const pausedStreams = loadPausedStreamsFromStorage();

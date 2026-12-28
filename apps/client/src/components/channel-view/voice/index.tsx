@@ -4,8 +4,10 @@ import { useOwnUserId } from '@/features/server/users/hooks';
 import {
   useHideNonVideoParticipants,
   useHideOwnScreenShare,
+  useVoice,
   useVoiceChannelExternalStreamsList
 } from '@/features/server/voice/hooks';
+import { StreamKind } from '@sharkord/shared';
 import { Headphones } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getActiveWatchPartySession } from '../text/watch-party-parser';
@@ -92,14 +94,22 @@ const VoiceChannel = memo(({ channelId }: TChannelProps) => {
   const hideNonVideoParticipants = useHideNonVideoParticipants();
   const hideOwnScreenShare = useHideOwnScreenShare();
   const ownUserId = useOwnUserId();
+  const { remoteUserStreams, isStreamPaused } = useVoice();
+  const showScreen = useCallback(
+    (id: number) =>
+      id === ownUserId
+        ? !hideOwnScreenShare
+        : !!remoteUserStreams[id]?.screen &&
+          !isStreamPaused(id, StreamKind.SCREEN),
+    [ownUserId, hideOwnScreenShare, remoteUserStreams, isStreamPaused]
+  );
   const isAnyCardPinned = pinnedCards.length > 0;
 
   useEffect(() => {
     const activeScreenShareIds = new Set<string>();
 
     voiceUsers.forEach((voiceUser) => {
-      const shouldHideOwn = hideOwnScreenShare && voiceUser.id === ownUserId;
-      if (voiceUser.state.sharingScreen && !shouldHideOwn) {
+      if (voiceUser.state.sharingScreen && showScreen(voiceUser.id)) {
         const cardId = `screen-share-${voiceUser.id}`;
         activeScreenShareIds.add(cardId);
 
@@ -145,8 +155,7 @@ const VoiceChannel = memo(({ channelId }: TChannelProps) => {
     voiceUsers,
     showWatchPartyCard,
     watchPartySession,
-    hideOwnScreenShare,
-    ownUserId,
+    showScreen,
     isPinned,
     pinnedCards,
     rawPinCard,
@@ -160,7 +169,9 @@ const VoiceChannel = memo(({ channelId }: TChannelProps) => {
     const hasAnyVideoStreams =
       showWatchPartyCard ||
       voiceUsers.some(
-        (user) => user.state.webcamEnabled || user.state.sharingScreen
+        (user) =>
+          user.state.webcamEnabled ||
+          (user.state.sharingScreen && showScreen(user.id))
       ) ||
       externalStreams.some((stream) => stream.tracks.video);
 
@@ -172,7 +183,13 @@ const VoiceChannel = memo(({ channelId }: TChannelProps) => {
       const hasVideo = voiceUser.state.webcamEnabled;
 
       // Only show user card if not filtering, or if they have video
-      if (!shouldFilterNonVideo || hasVideo) {
+      if (
+        !shouldFilterNonVideo ||
+        hasVideo ||
+        (voiceUser.state.sharingScreen &&
+          voiceUser.id !== ownUserId &&
+          !showScreen(voiceUser.id))
+      ) {
         cards.push(
           <VoiceUserCard
             key={userCardId}
@@ -188,10 +205,7 @@ const VoiceChannel = memo(({ channelId }: TChannelProps) => {
         );
       }
 
-      // Screen shares always have video, so always show them
-      const shouldHideOwnScreenShare =
-        hideOwnScreenShare && voiceUser.id === ownUserId;
-      if (voiceUser.state.sharingScreen && !shouldHideOwnScreenShare) {
+      if (voiceUser.state.sharingScreen && showScreen(voiceUser.id)) {
         const screenShareCardId = `screen-share-${voiceUser.id}`;
 
         cards.push(
@@ -252,7 +266,7 @@ const VoiceChannel = memo(({ channelId }: TChannelProps) => {
     pinCard,
     unpinCard,
     hideNonVideoParticipants,
-    hideOwnScreenShare,
+    showScreen,
     ownUserId,
     isAnyCardPinned
   ]);
