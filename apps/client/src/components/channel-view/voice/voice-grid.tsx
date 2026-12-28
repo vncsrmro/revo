@@ -258,17 +258,17 @@ const VoiceGrid = memo(
           {regularCards.length > 0 && (
             <div
               className={cn(
-                'revo-participant-strip flex shrink-0 justify-center-safe gap-3 overflow-x-auto',
+                'revo-participant-strip flex shrink-0 justify-center-safe gap-2 overflow-x-auto overflow-y-hidden',
                 'transition-all duration-300 ease-in-out',
                 hideParticipants
                   ? 'max-h-0 p-0 mt-0 opacity-0'
-                  : 'max-h-full px-4 pb-4 pt-0 opacity-100'
+                  : 'max-h-full px-3 pb-2 pt-0 opacity-100'
               )}
             >
               {regularCards.map((card, index) => (
                 <div
                   key={isValidElement(card) ? card.key : index}
-                  className={cn(cellClass(card), 'shrink-0 w-36 h-40')}
+                  className={cn(cellClass(card), 'shrink-0 w-32 h-[68px]')}
                 >
                   {renderCard(card)}
                 </div>

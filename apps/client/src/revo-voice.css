@@ -11,7 +11,18 @@
 .revo-shell .revo-voice-user[data-speaking=true] [data-slot=avatar] { outline: 2px solid #22c55e; outline-offset: 2px; }
 .revo-voice-user-label { padding: 12px; }
 .revo-voice-user[data-video=false] .revo-voice-user-label > div { background: transparent; }
-.revo-participant-strip .revo-voice-user-label { padding: 10px 6px; }
+.revo-participant-strip { scrollbar-width: thin; }
+.revo-participant-strip .revo-voice-user-label { padding: 0 4px 3px; }
+.revo-participant-strip .revo-voice-user-label > div { height: 20px; max-width: 100%; }
+.revo-participant-strip .revo-voice-user-label svg { flex-shrink: 0; }
+.revo-participant-strip .revo-user-actions { max-width: 100%; }
+.revo-participant-strip .revo-user-actions > div { height: auto; flex-wrap: wrap; justify-content: flex-end; }
+@media (hover: hover) {
+  .revo-participant-strip .revo-voice-user:not(:hover):not(:focus-within) .revo-user-actions:not(:has([data-state=open])) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 .revo-participant-strip .revo-voice-user-label > div { padding-inline: 4px; gap: 4px; }
 .revo-screen-share:not(:fullscreen) > video { top: 48px; height: calc(100% - 48px); }
 .revo-screen-title { height: 48px; align-items: center; padding: 8px 16px; padding-right: min(45%, 260px); background: var(--revo-surface); border-bottom: 1px solid var(--revo-line); }
@@ -42,8 +53,8 @@
   .revo-voice-control-group { gap: 4px; }
   .revo-voice-controls .border-r-2 { display: none; }
   .revo-voice-grid { padding: 8px; gap: 8px; }
-  .revo-participant-strip { padding-inline: 8px; gap: 8px; }
-  .revo-participant-strip > div { width: 132px; height: 152px; }
+  .revo-participant-strip { padding-inline: 8px; gap: 6px; }
+  .revo-participant-strip > div { width: 116px; height: 64px; }
   .revo-call-chat-open { width: 100% !important; }
 }
 @media (hover: none) {
