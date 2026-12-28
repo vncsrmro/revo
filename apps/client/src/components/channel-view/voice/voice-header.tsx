@@ -22,7 +22,7 @@ const VoiceHeader = memo(({ channelId }: { channelId: number }) => {
   const status = connected ? t('voiceConnected') : connectionStatus === 'connecting' ? t('voiceConnecting') : connectionStatus === 'failed' ? t('voiceFailed') : t('voiceDisconnected');
   const header = (
     <div className="revo-context-header revo-voice-header flex min-w-0 flex-1 items-center gap-3">
-      <VoiceRoomIcon name={channel?.name}>
+      <VoiceRoomIcon channelId={channelId} name={channel?.name}>
         <Volume2 className="size-5 shrink-0 text-[#22c55e]" aria-hidden="true" />
       </VoiceRoomIcon>
       <h1 className="revo-channel-title truncate text-base font-semibold">{channel?.name}</h1>

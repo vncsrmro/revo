@@ -1,37 +1,59 @@
+import { Coffee, Film, Gamepad2, Music2, Trophy } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { defaultRoomIcon, useRoomIcon } from './room-icons';
 
-const badges = new Map([
-  ['GERALZ\u00c3O', 'stadium.webp'],
-  ['GERALZAO', 'stadium.webp'],
-  ['CS2', 'cs2.ico'],
-  ['GTA IV', 'gta-neon.ico'],
-  ['ROBRUN', 'rob-run.ico'],
-  ['ROB RUN', 'rob-run.ico'],
-  ['VOIP DOS CRIA', 'cria.webp'],
-  ['VOIP DOS CRIAS', 'cria.webp']
+const symbols = new Map([
+  ['gaming', { Icon: Gamepad2, color: 'bg-violet-600' }],
+  ['music', { Icon: Music2, color: 'bg-pink-600' }],
+  ['movies', { Icon: Film, color: 'bg-sky-600' }],
+  ['coffee', { Icon: Coffee, color: 'bg-amber-700' }],
+  ['trophy', { Icon: Trophy, color: 'bg-emerald-600' }]
 ]);
 
-const VoiceRoomIcon = ({
-  name,
-  children
+export const RoomBadge = ({
+  value,
+  size = 24
 }: {
-  name?: string;
-  children: ReactNode;
+  value: string;
+  size?: number;
 }) => {
-  const key = name?.trim().toUpperCase() ?? '';
-  const badge = badges.get(key);
-  if (!badge) return children;
-
+  const symbol = symbols.get(value);
+  const style = { width: size, height: size, borderRadius: size / 4 };
+  if (symbol) {
+    const { Icon, color } = symbol;
+    return (
+      <span
+        aria-hidden="true"
+        style={style}
+        className={
+          'inline-grid shrink-0 place-items-center text-white ' + color
+        }
+      >
+        <Icon size={Math.round(size * 0.68)} />
+      </span>
+    );
+  }
   return (
     <img
-      src={'/room-icons/' + badge}
       alt=""
       draggable={false}
-      width={24}
-      height={24}
-      className="size-6 shrink-0 rounded-md object-contain"
+      style={style}
+      className="shrink-0 object-contain"
+      src={value.startsWith('data:') ? value : '/room-icons/' + value}
     />
   );
 };
 
-export { VoiceRoomIcon };
+export const VoiceRoomIcon = ({
+  channelId,
+  name,
+  children
+}: {
+  channelId: number;
+  name?: string;
+  children: ReactNode;
+}) => {
+  const { value } = useRoomIcon(channelId);
+  const badge = value ?? defaultRoomIcon(name ?? '');
+  return badge ? <RoomBadge value={badge} /> : children;
+};

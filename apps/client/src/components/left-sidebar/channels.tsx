@@ -133,7 +133,7 @@ const Voice = memo(
             'ring-1 ring-primary bg-accent/40': isDragOver
           })}
         >
-          <VoiceRoomIcon name={channel.name}>
+          <VoiceRoomIcon channelId={channel.id} name={channel.name}>
             {!isVoiceActive && <Volume2 className="h-4 w-4" />}
           </VoiceRoomIcon>
           {isVoiceActive && (
@@ -195,7 +195,7 @@ const Text = memo(({ channel, ...props }: TTextProps) => {
 
   return (
     <ItemWrapper {...props}>
-      <VoiceRoomIcon name={channel.name}>
+      <VoiceRoomIcon channelId={channel.id} name={channel.name}>
         <Hash className="h-4 w-4" />
       </VoiceRoomIcon>
       <span className={cn('flex-1 truncate', { 'opacity-50': isMuted })}>
