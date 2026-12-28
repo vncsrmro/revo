@@ -22,7 +22,7 @@ import { getProducersRoute } from './get-producers';
 import { joinVoiceRoute } from './join';
 import { leaveVoiceRoute } from './leave';
 import { moveUserRoute } from './move';
-import { musicRoute } from './music';
+import { musicRoute, onMusicChangedRoute } from './music';
 import { musicActionRoute } from './music-action';
 import { musicSearchRoute } from './music-search';
 import { produceRoute } from './produce';
@@ -33,6 +33,7 @@ import { updateVoiceStateRoute } from './update-state';
 
 export const voiceRouter = t.router({
   music: musicRoute,
+  onMusicChanged: onMusicChangedRoute,
   musicAction: musicActionRoute,
   musicSearch: musicSearchRoute,
   join: joinVoiceRoute,

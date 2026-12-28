@@ -9,7 +9,7 @@ import { useThreadsOpen } from '@/features/server/threads/hooks';
 import { LocalStorageKey } from '@/helpers/storage';
 import { cn } from '@/lib/utils';
 import { TestId } from '@sharkord/shared';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { FuriaTribute } from '../furia-tribute';
 import { Categories } from './categories';
 import { DirectMessages } from './direct-messages';
@@ -17,6 +17,7 @@ import { DmButton } from './direct-messages/dm-button';
 import { useFollowVoiceMove, useRestoreLastSelectedChannel } from './hooks';
 import { IptvButton } from './iptv-button';
 import { MusicButton } from './music-button';
+import { MusicSlot } from './music-slot';
 import { PluginButtons } from './plugin-buttons';
 import { ServerDropdownMenu } from './server-dropdown';
 import { Threads } from './threads';
@@ -34,6 +35,7 @@ type TLeftSidebarProps = {
 };
 
 const LeftSidebar = memo(({ className, inert }: TLeftSidebarProps) => {
+  const [musicSlot, setMusicSlot] = useState<HTMLDivElement | null>(null);
   const serverName = useServerName();
   const dmsOpen = useDmsOpen();
   const threadsOpen = useThreadsOpen();
@@ -81,10 +83,12 @@ const LeftSidebar = memo(({ className, inert }: TLeftSidebarProps) => {
         {publicSettings?.directMessagesEnabled && <DmButton />}
         <ThreadsButton />
         <IptvButton />
-        <MusicButton />
+        <MusicButton slot={musicSlot} />
       </div>
       <PluginButtons />
-      <div className="flex-1 overflow-y-auto">{content}</div>
+      <div className="flex-1 overflow-y-auto">
+        <MusicSlot.Provider value={setMusicSlot}>{content}</MusicSlot.Provider>
+      </div>
       <VoiceControl />
       <UserControl />
     </ResizableSidebar>

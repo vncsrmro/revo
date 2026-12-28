@@ -1753,3 +1753,71 @@ describe('consume', () => {
     }
   });
 });
+
+describe('music bot moderation', () => {
+  test('a regular participant cannot disconnect or move the bot', async () => {
+    const { runtime, caller } = await joinVoiceChannelTwo(2);
+    try {
+      runtime.music.add(
+        { id: 'abcdefghijk', title: 'Test', author: 'Test', seconds: 90 },
+        2,
+        Date.now()
+      );
+      const { sessionId } = await caller.voice.music({ channelId: 2 });
+      if (!sessionId) throw new Error('Expected a session');
+      await expect(
+        caller.voice.musicAction({
+          channelId: 2,
+          command: { action: 'disconnect', session: sessionId }
+        })
+      ).rejects.toThrow();
+      await expect(
+        caller.voice.musicAction({
+          channelId: 2,
+          command: { action: 'move', session: sessionId, target: 4 }
+        })
+      ).rejects.toThrow();
+      expect((await caller.voice.music({ channelId: 2 })).sessionId).toBe(
+        sessionId
+      );
+    } finally {
+      await runtime.destroy();
+    }
+  });
+  test('moderator moves a live queue and can disconnect it in its new room', async () => {
+    const { runtime, caller } = await joinVoiceChannelTwo(1);
+    const target = new VoiceRuntime(4);
+    try {
+      target.addUser(2, { micMuted: false, soundMuted: false });
+      runtime.music.add(
+        { id: 'abcdefghijk', title: 'Test', author: 'Test', seconds: 90 },
+        1,
+        Date.now() - 11000
+      );
+      const { sessionId } = await caller.voice.music({ channelId: 2 });
+      if (!sessionId) throw new Error('Expected a session');
+      await caller.voice.musicAction({
+        channelId: 2,
+        command: { action: 'move', session: sessionId, target: 4 }
+      });
+      expect((await caller.voice.music({ channelId: 2 })).sessionId).toBeNull();
+      target.addUser(1, { micMuted: false, soundMuted: false });
+      const destination = await initTest(1, undefined, {
+        currentVoiceChannelId: 4
+      });
+      const moved = await destination.caller.voice.music({ channelId: 4 });
+      expect(moved.elapsedMs).toBeGreaterThanOrEqual(11000);
+      if (!moved.sessionId) throw new Error('Expected a moved session');
+      await destination.caller.voice.musicAction({
+        channelId: 4,
+        command: { action: 'disconnect', session: moved.sessionId }
+      });
+      expect(
+        (await destination.caller.voice.music({ channelId: 4 })).sessionId
+      ).toBeNull();
+    } finally {
+      await target.destroy();
+      await runtime.destroy();
+    }
+  });
+});

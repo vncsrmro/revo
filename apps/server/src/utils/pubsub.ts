@@ -82,6 +82,7 @@ type Events = {
     userId: number;
     state: TVoiceUserState;
   };
+  [ServerEvents.MUSIC_CHANGED]: { channelId: number };
   [ServerEvents.USER_VOICE_MOVED]: {
     channelId: number;
     fromChannelId: number;

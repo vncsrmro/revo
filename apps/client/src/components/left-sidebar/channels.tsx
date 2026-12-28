@@ -48,6 +48,7 @@ import {
   categoryDropDndId,
   channelDndId
 } from './helpers';
+import { MusicSlot } from './music-slot';
 import { useChannelDragPreview } from './use-sidebar-dnd';
 import { VoiceUser } from './voice-user';
 import { Waveform } from './waveform';
@@ -164,6 +165,11 @@ const Voice = memo(
                 isOwnChannel={isOwnChannel}
               />
             ))}
+            {isOwnChannel && (
+              <MusicSlot.Consumer>
+                {(ref) => <div ref={ref} className="empty:hidden" />}
+              </MusicSlot.Consumer>
+            )}
             {externalStreams.map((stream) => (
               <ExternalStream
                 key={stream.streamId}
