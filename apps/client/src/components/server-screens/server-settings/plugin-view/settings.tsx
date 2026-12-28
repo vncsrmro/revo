@@ -1,6 +1,7 @@
 import { useSettingsForm } from '@/components/server-screens/settings-shell/use-settings-form';
 import { useReferenceableChannels } from '@/features/server/hooks';
 import { useRoles } from '@/features/server/roles/hooks';
+import { isIptv } from '@/helpers/iptv';
 import { getTRPCClient } from '@/lib/trpc';
 import {
   isMultipleSetting,
@@ -23,6 +24,7 @@ import {
 } from '@sharkord/ui';
 import { memo, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { IptvProvider } from './iptv-provider';
 
 type TPluginSettingValues = Record<string, unknown>;
 
@@ -282,6 +284,12 @@ const PluginSettings = memo(
         title={t('pluginSettingsTitle')}
         description={t('pluginSettingsDesc')}
       >
+        {isIptv(pluginId) &&
+          definitions.some(
+            (d) => d.key === 'playlistUrl' && d.type === 'secret'
+          ) && (
+            <IptvProvider apply={(url) => handleChange('playlistUrl', url)} />
+          )}
         {definitions.map((definition) => (
           <SettingField
             key={definition.key}

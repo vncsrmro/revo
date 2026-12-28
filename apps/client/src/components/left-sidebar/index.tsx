@@ -15,6 +15,7 @@ import { Categories } from './categories';
 import { DirectMessages } from './direct-messages';
 import { DmButton } from './direct-messages/dm-button';
 import { useFollowVoiceMove, useRestoreLastSelectedChannel } from './hooks';
+import { IptvButton } from './iptv-button';
 import { PluginButtons } from './plugin-buttons';
 import { ServerDropdownMenu } from './server-dropdown';
 import { Threads } from './threads';
@@ -78,6 +79,7 @@ const LeftSidebar = memo(({ className, inert }: TLeftSidebarProps) => {
       <div className="space-y-0.5 border-b border-border px-2 py-2">
         {publicSettings?.directMessagesEnabled && <DmButton />}
         <ThreadsButton />
+        <IptvButton />
       </div>
       <PluginButtons />
       <div className="flex-1 overflow-y-auto">{content}</div>
