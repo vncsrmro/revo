@@ -5,8 +5,8 @@
   "musicSearch": "Search",
   "musicQueueAdd": "Add",
   "musicPlay": "Play",
-  "musicListen": "Listen",
-  "musicLeave": "Stop listening",
+  "musicListen": "Unmute",
+  "musicLeave": "Mute for me",
   "musicSkip": "Vote to skip",
   "musicEnd": "End track",
   "musicQueue": "Room queue",
@@ -21,7 +21,7 @@
   "musicSearchError": "Search unavailable. Try a direct link.",
   "musicSearching": "Searching YouTube...",
   "musicManual": "Duration unavailable. End the track or vote to skip.",
-  "musicHint": "The queue is shared in {{room}}. Everyone opts in separately. YouTube and SoundCloud links work too.",
+  "musicHint": "Playing starts the bot for everyone in {{room}}. Each listener can mute it.",
   "roomIconChange": "Change icon",
   "roomIconPersonal": "Only you see this icon on this device.",
   "roomIconUpload": "Choose an image",
@@ -181,5 +181,9 @@
   "screenShort": "Screen",
   "leaveCall": "Leave call",
   "leaveWhileSharingTitle": "Leave the call?",
-  "leaveWhileSharingMsg": "You are sharing your screen. Leaving the call also stops the stream. To stop only the stream, use the Stop sharing button."
+  "leaveWhileSharingMsg": "You are sharing your screen. Leaving the call also stops the stream. To stop only the stream, use the Stop sharing button.",
+  "musicMove": "Move bot to…",
+  "musicMoveFailed": "Choose an occupied room without a music bot where you can join and share.",
+  "musicDisconnect": "Disconnect bot",
+  "musicConfirm": "Stop playback and clear the queue for everyone?"
 }

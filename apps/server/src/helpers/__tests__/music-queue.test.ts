@@ -45,3 +45,23 @@ test('only the submitter can remove a track and votes count once', () => {
   queue.act('vote', token, 3, 3, 0);
   expect(queue.snapshot(1, 3, 0).entries).toHaveLength(0);
 });
+
+test('moves only the active queue and preserves playback without votes or history', () => {
+  const a = new MusicQueue(),
+    b = new MusicQueue();
+  a.add(track, 1, 0);
+  a.add({ ...track, id: 'next' }, 1, 0);
+  const session = a.snapshot(1, 3, 0);
+  a.act('vote', session.entries[0]!.token, 1, 3, 0);
+  expect(a.moveTo(b, 'stale', 1000)).toBe(false);
+  expect(a.moveTo(b, session.sessionId!, 10000)).toBe(true);
+  expect(a.snapshot(1, 3, 10000).entries).toHaveLength(0);
+  const moved = b.snapshot(1, 3, 10000);
+  expect(moved.entries).toHaveLength(2);
+  expect(moved.offset).toBe(10);
+  expect(moved.votes).toBe(0);
+  expect(moved.sessionId).not.toBe(session.sessionId);
+  a.add(track, 1, 11000);
+  expect(b.moveTo(a, moved.sessionId!, 12000)).toBe(false);
+  expect(b.snapshot(1, 3, 12000).entries).toHaveLength(2);
+});

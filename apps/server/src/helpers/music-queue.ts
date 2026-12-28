@@ -49,6 +49,24 @@ export class MusicQueue {
     this.entries.push({ ...video, addedBy: user, token: crypto.randomUUID() });
     return true;
   }
+  moveTo(target: MusicQueue, session: string, now: number) {
+    this.sync(now);
+    target.sync(now);
+    if (
+      !this.entries.length ||
+      this.sessionId !== session ||
+      target.entries.length
+    )
+      return false;
+    target.entries = this.entries;
+    target.started = this.started;
+    target.sessionId = crypto.randomUUID();
+    target.votes.clear();
+    this.entries = [];
+    this.votes.clear();
+    this.sessionId = null;
+    return true;
+  }
   leave(user: number) {
     this.votes.delete(user);
   }
@@ -88,6 +106,7 @@ export class MusicQueue {
       voted: this.votes.has(user),
       votes: this.votes.size,
       required: Math.floor(count / 2) + 1,
+      elapsedMs: this.entries.length ? Math.max(0, now - this.started) : 0,
       offset: this.entries.length
         ? Math.max(0, Math.floor((now - this.started) / 1000))
         : 0

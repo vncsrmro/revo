@@ -5,8 +5,8 @@
   "musicSearch": "Buscar",
   "musicQueueAdd": "Adicionar",
   "musicPlay": "Tocar",
-  "musicListen": "Ouvir",
-  "musicLeave": "Parar de ouvir",
+  "musicListen": "Voltar a ouvir",
+  "musicLeave": "Silenciar para mim",
   "musicSkip": "Votar para pular",
   "musicEnd": "Encerrar faixa",
   "musicQueue": "Fila da sala",
@@ -21,7 +21,7 @@
   "musicSearchError": "Busca indisponível. Tente um link direto.",
   "musicSearching": "Buscando no YouTube...",
   "musicManual": "Sem duração informada. Para avançar, encerre a faixa ou vote para pular.",
-  "musicHint": "A fila fica em {{room}}. Cada pessoa escolhe se quer ouvir. Links do YouTube e SoundCloud também funcionam.",
+  "musicHint": "Ao tocar, o bot entra em {{room}} e tenta iniciar a música para todos. Cada pessoa pode silenciá-lo.",
   "roomIconChange": "Alterar ícone",
   "roomIconPersonal": "Só você vê este ícone neste dispositivo.",
   "roomIconUpload": "Escolher imagem",
@@ -181,5 +181,9 @@
   "screenShort": "Tela",
   "leaveCall": "Sair da chamada",
   "leaveWhileSharingTitle": "Sair da chamada?",
-  "leaveWhileSharingMsg": "Você está transmitindo sua tela. Sair da chamada também encerra a transmissão. Para parar só a transmissão, use o botão Parar transmissão."
+  "leaveWhileSharingMsg": "Você está transmitindo sua tela. Sair da chamada também encerra a transmissão. Para parar só a transmissão, use o botão Parar transmissão.",
+  "musicMove": "Mover bot para…",
+  "musicMoveFailed": "Escolha uma sala ocupada, sem outro bot de música, onde você possa entrar e compartilhar.",
+  "musicDisconnect": "Desconectar bot",
+  "musicConfirm": "Parar a música e apagar a fila para todos?"
 }

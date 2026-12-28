@@ -19,6 +19,7 @@ export enum ServerEvents {
   USER_JOIN_VOICE = 'userJoinVoice',
   USER_LEAVE_VOICE = 'userLeaveVoice',
   USER_VOICE_STATE_UPDATE = 'userVoiceStateUpdate',
+  MUSIC_CHANGED = 'musicChanged',
   USER_VOICE_MOVED = 'userVoiceMoved',
   USER_VOICE_REACTION = 'userVoiceReaction',
 

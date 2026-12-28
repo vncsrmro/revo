@@ -1,3 +1,4 @@
+import { ServerEvents } from '@sharkord/shared';
 import { z } from 'zod';
 import { getCurrentVoiceRuntime } from '../../helpers/get-current-voice-runtime';
 import { musicSearchEnabled } from '../../helpers/music-metadata';
@@ -18,3 +19,8 @@ export const musicRoute = protectedProcedure
       searchEnabled: musicSearchEnabled()
     };
   });
+
+export const onMusicChangedRoute = protectedProcedure.subscription(
+  async ({ ctx }) =>
+    ctx.pubsub.subscribeFor(ctx.user.id, ServerEvents.MUSIC_CHANGED)
+);

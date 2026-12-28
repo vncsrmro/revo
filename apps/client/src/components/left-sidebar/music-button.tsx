@@ -1,10 +1,14 @@
 import {
   useChannelById,
+  useChannels,
   useCurrentVoiceChannelId
 } from '@/features/server/channels/hooks';
+import { useCan } from '@/features/server/hooks';
 import { useOwnUserId, useUserById } from '@/features/server/users/hooks';
+import { useVoice } from '@/features/server/voice/hooks';
 import { externalSearch, parseMusicLink } from '@/helpers/music';
 import { getTRPCClient, type TRouterOutputs } from '@/lib/trpc';
+import { Permission } from '@sharkord/shared';
 import {
   Button,
   Dialog,
@@ -14,6 +18,7 @@ import {
 } from '@sharkord/ui';
 import {
   ArrowUp,
+  Bot,
   ExternalLink,
   ListMusic,
   Music2,
@@ -21,35 +26,48 @@ import {
   Plus,
   Search,
   SkipForward,
+  Volume2,
+  VolumeX,
   X
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useVolumeControl } from '../voice-provider/volume-control-context';
+import { useMusicClock } from './use-music-clock';
 
 type TSession = TRouterOutputs['voice']['music'];
 type TResults = TRouterOutputs['voice']['musicSearch'];
 type TCommand =
+  | { action: 'move'; target: number; session: string }
+  | { action: 'disconnect'; session: string }
   | { action: 'add'; id: string }
   | { action: 'vote' | 'up' | 'remove'; token: string };
 
 const Player = ({
   track,
-  offset
+  startedAt
 }: {
   track: TSession['entries'][number];
-  offset: number;
+  startedAt: number;
 }) => {
-  const [start] = useState(offset);
+  const frame = useMusicClock(track.id.startsWith('sc:'), startedAt);
+  const [start] = useState(() =>
+    Math.max(0, Math.floor((performance.now() - startedAt) / 1000))
+  );
   const source = track.id.startsWith('sc:')
     ? 'https://w.soundcloud.com/player/?auto_play=true&url=' +
       encodeURIComponent('https://soundcloud.com/' + track.id.slice(3))
     : 'https://www.youtube.com/embed/' +
       track.id +
-      '?autoplay=1&playsinline=1&start=' +
+      '?autoplay=1&playsinline=1&enablejsapi=1&origin=' +
+      encodeURIComponent(window.location.origin) +
+      '&start=' +
       start;
   return (
     <iframe
+      ref={frame}
       title={track.title}
       key={track.token}
       className="aspect-video min-h-[200px] w-full rounded-xl bg-black"
@@ -65,19 +83,21 @@ const MusicRoom = ({
   session,
   failed,
   refresh,
-  joinId
+  muted,
+  toggle
 }: {
   channelId: number;
   session?: TSession;
   failed: boolean;
   refresh: () => Promise<void>;
-  joinId: string | null;
+  muted: boolean;
+  toggle: () => void;
 }) => {
   const { t } = useTranslation('sidebar');
   const me = useOwnUserId();
   const room = useChannelById(channelId);
-  const [listeningId, setListeningId] = useState(joinId);
-  const listening = !!session?.sessionId && session.sessionId === listeningId;
+  const can = useCan();
+  const channels = useChannels();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<TResults>();
   const [error, setError] = useState(false);
@@ -123,13 +143,14 @@ const MusicRoom = ({
         command
       });
       if (command.action === 'add') {
-        if (started) setListeningId(started);
-        else toast.success(t('musicQueued'));
+        if (!started) toast.success(t('musicQueued'));
         reset('');
       }
       await refresh();
     } catch {
-      toast.error(t('musicActionError'));
+      toast.error(
+        t(command.action === 'move' ? 'musicMoveFailed' : 'musicActionError')
+      );
     } finally {
       setBusy(false);
     }
@@ -223,21 +244,57 @@ const MusicRoom = ({
                 {current.author} · {submitter?.name}
               </p>
             </div>
-            <Button
-              size="sm"
-              onClick={() =>
-                setListeningId(listening ? null : session.sessionId)
-              }
-            >
-              {listening ? t('musicLeave') : t('musicListen')}
+            <Button size="sm" onClick={toggle}>
+              {muted ? t('musicListen') : t('musicLeave')}
             </Button>
           </div>
-          {listening && (
-            <Player
-              key={current.token}
-              track={current}
-              offset={current.seconds ? session.offset : 0}
-            />
+          {session.sessionId && (
+            <div className="flex items-center gap-2">
+              {can(Permission.MOVE_MEMBERS) && (
+                <select
+                  aria-label={t('musicMove')}
+                  className="min-w-0 flex-1 rounded-md border bg-background p-2 text-sm"
+                  disabled={busy}
+                  value=""
+                  onChange={(e) => {
+                    if (e.target.value && session.sessionId)
+                      send({
+                        action: 'move',
+                        target: Number(e.target.value),
+                        session: session.sessionId
+                      });
+                  }}
+                >
+                  <option value="">{t('musicMove')}</option>
+                  {channels
+                    .filter(
+                      (ch) =>
+                        ch.type === 'VOICE' && ch.id !== channelId && !ch.isDm
+                    )
+                    .map((ch) => (
+                      <option key={ch.id} value={ch.id}>
+                        {ch.name}
+                      </option>
+                    ))}
+                </select>
+              )}
+              {can(Permission.MANAGE_USERS) && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    if (session.sessionId && window.confirm(t('musicConfirm')))
+                      send({
+                        action: 'disconnect',
+                        session: session.sessionId
+                      });
+                  }}
+                >
+                  {t('musicDisconnect')}
+                </Button>
+              )}
+            </div>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -347,11 +404,20 @@ const MusicRoom = ({
   );
 };
 
-const RoomLauncher = ({ channelId }: { channelId: number }) => {
+const RoomLauncher = ({
+  channelId,
+  slot
+}: {
+  channelId: number;
+  slot: HTMLDivElement | null;
+}) => {
   const { t } = useTranslation('sidebar');
   const [open, setOpen] = useState(false);
-  const [joinId, setJoinId] = useState<string | null>(null);
-  const [session, setSession] = useState<TSession>();
+  const { volumes, setVolume } = useVolumeControl();
+  const { ownVoiceState } = useVoice();
+  const muted = volumes['music-bot-muted'] === 1;
+  const toggle = () => setVolume('music-bot-muted', muted ? 0 : 1);
+  const [session, setSession] = useState<TSession & { startedAt: number }>();
   const [failed, setFailed] = useState(false);
   const sequence = useRef(0);
   const current = session?.entries[0];
@@ -360,9 +426,15 @@ const RoomLauncher = ({ channelId }: { channelId: number }) => {
     const request = ++sequence.current;
     try {
       const client = getTRPCClient();
+      const sent = performance.now();
       const data = await client.voice.music.query({ channelId });
       if (sequence.current !== request) return;
-      setSession(data);
+      setSession({
+        ...data,
+        startedAt:
+          (sent + performance.now()) / 2 -
+          (data.elapsedMs ?? data.offset * 1000)
+      });
 
       setFailed(false);
     } catch {
@@ -373,17 +445,67 @@ const RoomLauncher = ({ channelId }: { channelId: number }) => {
     }
   }, [channelId]);
   useEffect(() => {
+    if (!channelId) return;
+    const sub = getTRPCClient().voice.onMusicChanged.subscribe(undefined, {
+      onData: (event) => {
+        if (event.channelId === channelId) refresh();
+      },
+      onStarted: () => {
+        refresh();
+      }
+    });
     refresh();
-    const timer = setInterval(refresh, open ? 4000 : 15000);
+    const timer = setInterval(refresh, 10000);
     return () => {
+      sub.unsubscribe();
       clearInterval(timer);
     };
-  }, [refresh, open]);
+  }, [refresh, channelId]);
+  const startTime = session?.startedAt;
+  useEffect(() => {
+    if (!current?.seconds || startTime === undefined) return;
+    const remaining = startTime + current.seconds * 1000 - performance.now();
+    const timer = setTimeout(refresh, Math.max(200, remaining + 60));
+    return () => clearTimeout(timer);
+  }, [current?.seconds, startTime, refresh]);
 
   const close = () => {
-    setJoinId(null);
     setOpen(false);
   };
+  const bot = current && (
+    <div className="flex items-center gap-1 rounded-lg bg-violet-400/10 p-1.5">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+      >
+        <Bot className="size-6 shrink-0 text-violet-300" />
+        <span className="min-w-0">
+          <span className="block text-xs font-semibold">
+            REVO Music <span className="text-[10px] text-violet-300">BOT</span>
+          </span>
+          <span
+            className="block truncate text-xs text-muted-foreground"
+            title={current.title}
+          >
+            {current.title}
+          </span>
+        </span>
+      </button>
+      <button
+        type="button"
+        aria-label={muted ? t('musicListen') : t('musicLeave')}
+        onClick={toggle}
+        className="rounded p-1 hover:bg-accent"
+      >
+        {muted ? (
+          <VolumeX className="size-4 text-red-400" />
+        ) : (
+          <Volume2 className="size-4" />
+        )}
+      </button>
+    </div>
+  );
   return (
     <>
       <button
@@ -394,22 +516,37 @@ const RoomLauncher = ({ channelId }: { channelId: number }) => {
         <Music2 className="size-4" />
         {t('musicLabel')}
       </button>
-      {current && session && (
-        <button
-          type="button"
-          className="flex w-full items-center gap-2 rounded-lg bg-muted px-2 py-2 text-xs hover:bg-accent"
-          onClick={() => {
-            setJoinId(session.sessionId);
-            setOpen(true);
-          }}
-        >
-          <Play className="size-3 shrink-0 text-emerald-400" />
-          <span className="flex-1 truncate text-left" title={current.title}>
-            {current.title}
-          </span>
-          <span className="text-emerald-400">{t('musicListen')}</span>
-        </button>
-      )}
+      {slot ? createPortal(bot, slot) : bot}
+      {current &&
+        !muted &&
+        !ownVoiceState.soundMuted &&
+        createPortal(
+          <aside className="fixed bottom-4 right-4 z-40 w-[min(356px,92vw)] rounded-xl border bg-background p-2 shadow-xl">
+            <div className="mb-2 flex items-center gap-2 text-xs">
+              <Bot className="size-4 shrink-0 text-violet-300" />
+              <button
+                className="min-w-0 flex-1 truncate text-left"
+                onClick={() => setOpen(true)}
+              >
+                {current.title}
+              </button>
+              <button
+                type="button"
+                className="rounded p-1 hover:bg-accent"
+                aria-label={t('musicLeave')}
+                onClick={toggle}
+              >
+                <VolumeX className="size-4" />
+              </button>
+            </div>
+            <Player
+              key={current.token}
+              track={current}
+              startedAt={session.startedAt}
+            />
+          </aside>,
+          document.body
+        )}
       <Dialog
         open={open}
         onOpenChange={(value) => {
@@ -431,7 +568,8 @@ const RoomLauncher = ({ channelId }: { channelId: number }) => {
               session={session}
               failed={failed}
               refresh={refresh}
-              joinId={joinId}
+              muted={muted}
+              toggle={toggle}
             />
           ) : (
             <p>{t('musicJoin')}</p>
@@ -442,7 +580,7 @@ const RoomLauncher = ({ channelId }: { channelId: number }) => {
   );
 };
 
-export const MusicButton = () => {
+export const MusicButton = ({ slot }: { slot: HTMLDivElement | null }) => {
   const voice = useCurrentVoiceChannelId();
-  return <RoomLauncher key={voice ?? 0} channelId={voice ?? 0} />;
+  return <RoomLauncher slot={slot} key={voice ?? 0} channelId={voice ?? 0} />;
 };
