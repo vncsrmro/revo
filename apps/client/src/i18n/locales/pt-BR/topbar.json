@@ -1,4 +1,6 @@
 {
+  "receivedFilter": "Voz Limpa · só para mim",
+  "receivedFilterFailed": "Falha no Voz Limpa. Você está ouvindo o áudio original.",
   "windowsVolume": "REVO no mixer do Windows · {{level}}%",
   "lowMixer": "Volume baixo. Confira o REVO em Configurações → Sistema → Som → Mixer de volume.",
   "voiceMaster": "Todas as vozes",

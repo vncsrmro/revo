@@ -4,6 +4,7 @@ import { useIsOwnUser } from '@/features/server/users/hooks';
 import { useVoice } from '@/features/server/voice/hooks';
 import { StreamKind } from '@sharkord/shared';
 import { useEffect, useMemo } from 'react';
+import { useReceivedVoice } from './use-received-voice';
 import { useRemotePlayback } from './use-remote-playback';
 
 const useVoiceRefs = (
@@ -82,11 +83,15 @@ const useVoiceRefs = (
     : null;
   const isVoice = owner === 'voice';
   const isScreen = owner === 'screen';
+  const receivedVoice = useReceivedVoice(
+    audioStream,
+    isVoice && volumes['vozlimpa-' + voiceKey] === 1
+  );
   let stream = externalAudioStream;
   let ref = externalAudioRef;
   let volume = externalKey ? getVolume(externalKey) : 100;
   if (isVoice) {
-    stream = audioStream;
+    stream = receivedVoice;
     ref = audioRef;
     volume = getVolume(voiceKey);
   }

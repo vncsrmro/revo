@@ -24,10 +24,11 @@ import { useOwnUserId } from '@/features/server/users/hooks';
 import { useVoiceChannelExternalStreamsList } from '@/features/server/voice/hooks';
 import type { IRootState } from '@/features/store';
 import {
-  filterStations,
   isIptv,
   readStations,
-  type TStation
+  stationCatalog,
+  type TStation,
+  type TStationView
 } from '@/helpers/iptv';
 import { getTRPCClient } from '@/lib/trpc';
 import { Permission, PluginCapabilityType, PluginSlot } from '@sharkord/shared';
@@ -38,7 +39,23 @@ import {
   DialogTitle,
   Input
 } from '@sharkord/ui';
-import { Play, RefreshCw, Star, Tv } from 'lucide-react';
+import {
+  Baby,
+  Clapperboard,
+  Clock,
+  Film,
+  Layers,
+  LayoutGrid,
+  Music2,
+  Newspaper,
+  Play,
+  RefreshCw,
+  Search,
+  Star,
+  Trophy,
+  Tv,
+  X
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
@@ -74,8 +91,7 @@ const Catalog = ({
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
-  const [group, setGroup] = useState('');
-  const [onlyStars, setOnlyStars] = useState(false);
+  const [view, setView] = useState<TStationView>({ type: 'all' });
   const [favorites, setFavorites] = useState(() => favoritesFor(storageKey));
   const [limit, setLimit] = useState(60);
   const [reload, setReload] = useState(0);
@@ -103,18 +119,81 @@ const Catalog = ({
     };
   }, [pluginId, reload]);
 
-  const groups = useMemo(() => {
-    const names = new Set(stations.map((s) => s.group));
-    names.delete('');
-    const sorted = [...names];
-    return sorted.sort((a, b) => a.localeCompare(b));
-  }, [stations]);
-  const filtered = useMemo(
-    () =>
-      filterStations(stations, query, group, onlyStars ? favorites : undefined),
-    [stations, query, group, onlyStars, favorites]
+  const catalog = useMemo(
+    () => stationCatalog(stations, query, favorites),
+    [stations, query, favorites]
   );
-
+  const topicLabels = {
+    movies: [t('tvMovies'), Film],
+    series: [t('tvSeries'), Clapperboard],
+    sports: [t('tvSports'), Trophy],
+    kids: [t('tvKids'), Baby],
+    news: [t('tvNews'), Newspaper],
+    music: [t('tvMusic'), Music2],
+    nonstop: [t('tvNonstop'), Clock]
+  } as const;
+  const options: {
+    view: TStationView;
+    label: string;
+    list: TStation[];
+    Icon: typeof Tv;
+  }[] = [
+    {
+      view: { type: 'all' },
+      label: t('tvAll'),
+      list: catalog.all,
+      Icon: LayoutGrid
+    },
+    {
+      view: { type: 'stars' },
+      label: t('tvStars'),
+      list: catalog.stars,
+      Icon: Star
+    }
+  ];
+  for (const [id, [label, Icon]] of Object.entries(topicLabels)) {
+    const topic = id as keyof typeof topicLabels;
+    const list = catalog.sections.get(topic);
+    if (list)
+      options.push({ view: { type: 'topic', id: topic }, label, list, Icon });
+  }
+  const groupNames = new Map([
+    ['canais completo(sd,hd,fhd,4k)', t('tvFullList')],
+    ['canais internacionais', t('tvInternational')],
+    ['canais 24h', t('tvNonstop')],
+    ['canais sd', t('tvStandard')],
+    ['radios', t('tvRadio')],
+    ['adultos', t('tvAdult')]
+  ]);
+  const groupLabel = (name: string) => {
+    if (!name) return t('tvUncategorized');
+    return groupNames.get(name.toLowerCase()) ?? name;
+  };
+  const groupStart = options.length;
+  for (const category of catalog.categories) {
+    options.push({
+      view: { type: 'category', id: category.id },
+      label: groupLabel(category.name),
+      list: category.stations,
+      Icon: Layers
+    });
+  }
+  const selected = options.findIndex(
+    (o) =>
+      o.view.type === view.type &&
+      (!('id' in view) || ('id' in o.view && o.view.id === view.id))
+  );
+  const current = options[selected] ?? options[0]!;
+  const filtered = current.list;
+  const select = (next: TStationView) => {
+    setView(next);
+    setLimit(60);
+  };
+  const clear = () => {
+    select({ type: 'all' });
+    setQuery('');
+  };
+  const hasFilters = !!query || view.type !== 'all';
   const toggle = (key: string) => {
     const next = new Set(favorites);
     if (next.has(key)) next.delete(key);
@@ -148,8 +227,7 @@ const Catalog = ({
     }
   };
   const refresh = () => {
-    setGroup('');
-    setLimit(60);
+    clear();
     setStations([]);
     setFailed(false);
     setLoading(true);
@@ -166,45 +244,33 @@ const Catalog = ({
           {t('tvStop')}
         </Button>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Input
-          className="min-w-36 flex-1"
-          type="search"
-          placeholder={t('tvSearch')}
-          aria-label={t('tvSearch')}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setLimit(60);
-          }}
-        />
-        <select
-          className="rounded-md border bg-background px-2 text-sm max-w-44"
-          aria-label={t('tvGroups')}
-          value={group}
-          onChange={(e) => {
-            setGroup(e.target.value);
-            setLimit(60);
-          }}
-        >
-          <option value="">{t('tvGroups')}</option>
-          {groups.map((g) => (
-            <option key={g}>{g}</option>
-          ))}
-        </select>
-        <Button
-          size="icon"
-          variant="outline"
-          aria-label={t('tvStars')}
-          title={t('tvStars')}
-          aria-pressed={onlyStars}
-          onClick={() => {
-            setOnlyStars(!onlyStars);
-            setLimit(60);
-          }}
-        >
-          <Star className={onlyStars ? 'fill-amber-400 text-amber-400' : ''} />
-        </Button>
+
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1 min-w-0">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-9 pr-9"
+            placeholder={t('tvSearch')}
+            aria-label={t('tvSearch')}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setLimit(60);
+            }}
+          />
+          {query && (
+            <button
+              aria-label={t('tvClearQuery')}
+              className="absolute top-1/2 right-2 -translate-y-1/2 p-1"
+              onClick={() => {
+                setQuery('');
+                setLimit(60);
+              }}
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
         <Button
           size="icon"
           variant="outline"
@@ -213,56 +279,150 @@ const Catalog = ({
           disabled={loading || busy}
           onClick={refresh}
         >
-          <RefreshCw />
+          <RefreshCw className={loading ? 'animate-spin' : ''} />
         </Button>
       </div>
-      <div className="space-y-1 overflow-y-auto max-h-[48vh] text-sm">
-        {loading && <p role="status">{t('tvLoading')}</p>}
-        {failed && <p role="alert">{t('tvError')}</p>}
-        {!loading && !failed && !filtered.length && <p>{t('tvEmpty')}</p>}
-        {visible.map((s) => (
-          <div
-            key={s.id}
-            className="flex items-center gap-2 rounded-lg bg-muted/50 p-2"
+      {loading && <p role="status">{t('tvLoading')}</p>}
+      {failed && <p role="alert">{t('tvError')}</p>}
+      {!failed && !loading && (
+        <div className="grid min-w-0 gap-3 sm:grid-cols-[13rem_minmax(0,1fr)]">
+          <nav
+            aria-label={t('tvCategories')}
+            className="hidden sm:block h-[min(54vh,30rem)] overflow-y-auto rounded-xl border bg-muted/20 p-2"
           >
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-pressed={favorites.has(s.key)}
-              aria-label={t('tvStars') + ' · ' + s.name}
-              onClick={() => toggle(s.key)}
-            >
-              <Star
-                className={
-                  favorites.has(s.key)
-                    ? 'fill-amber-400 text-amber-400'
-                    : 'text-muted-foreground'
-                }
-              />
-            </Button>
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-medium">{s.name}</div>
-              <div className="truncate text-xs text-muted-foreground">
-                {s.group}
+            {options.map(({ label, Icon, view: choice, list }, index) => (
+              <div key={index}>
+                {(index === 2 || index === groupStart) && (
+                  <h3 className="mt-3 mb-1 border-t px-2 pt-3 text-xs font-semibold text-muted-foreground">
+                    {index === groupStart ? t('tvSource') : t('tvThemes')}
+                  </h3>
+                )}
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted aria-pressed:bg-violet-500/20 aria-pressed:text-violet-300"
+                  aria-pressed={index === selected}
+                  onClick={() => select(choice)}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span className="min-w-0 flex-1 break-words">{label}</span>
+                  <span className="text-xs tabular-nums opacity-75">
+                    {list.length}
+                  </span>
+                </button>
               </div>
+            ))}
+          </nav>
+          <select
+            className="w-full min-w-0 rounded-lg border bg-background p-2 text-sm sm:hidden"
+            aria-label={t('tvCategories')}
+            value={selected}
+            onChange={(e) => select(options[Number(e.target.value)]!.view)}
+          >
+            {options.map(({ label, list }, i) => (
+              <option value={i} key={i}>
+                {i >= groupStart ? t('tvSource') + ' · ' : ''}
+                {label} ({list.length})
+              </option>
+            ))}
+          </select>
+          <section className="flex min-w-0 flex-col gap-2 sm:h-[min(54vh,30rem)]">
+            <div className="flex items-center justify-between gap-2 min-h-8">
+              <h3
+                className="min-w-0 break-words text-sm font-semibold"
+                aria-live="polite"
+              >
+                {current.label}{' '}
+                <span className="text-muted-foreground">
+                  ({filtered.length})
+                </span>
+              </h3>
+              {hasFilters && (
+                <button
+                  className="shrink-0 text-xs font-medium text-violet-300 hover:underline"
+                  onClick={clear}
+                >
+                  {t('tvClear')}
+                </button>
+              )}
             </div>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={!voice || busy}
-              onClick={() => play(s)}
+            {view.type === 'topic' &&
+              (view.id === 'movies' || view.id === 'series') && (
+                <p className="text-xs text-muted-foreground">{t('tvLinear')}</p>
+              )}
+            <div
+              key={selected + '|' + query}
+              className="space-y-1 overflow-y-auto max-h-[42vh] sm:max-h-none text-sm"
             >
-              <Play />
-              {t('tvPlay')}
-            </Button>
-          </div>
-        ))}
-        {filtered.length > limit && (
-          <Button variant="ghost" onClick={() => setLimit((n) => n + 60)}>
-            {t('tvMore')}
-          </Button>
-        )}
-      </div>
+              {!filtered.length && (
+                <div className="rounded-lg bg-muted/30 p-5 text-center text-sm text-muted-foreground">
+                  {view.type === 'stars' && !query
+                    ? t('tvNoStars')
+                    : t('tvEmpty')}
+                  {query && catalog.all.length > 0 && (
+                    <Button
+                      className="mt-3 w-full"
+                      variant="outline"
+                      onClick={() => select({ type: 'all' })}
+                    >
+                      {t('tvShowAll', { count: catalog.all.length })}
+                    </Button>
+                  )}
+                </div>
+              )}
+              {visible.map((s) => (
+                <div
+                  key={s.id}
+                  className="flex items-center gap-2 rounded-lg bg-muted/50 p-2"
+                >
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-pressed={favorites.has(s.key)}
+                    aria-label={t(
+                      favorites.has(s.key) ? 'tvUnstar' : 'tvStar',
+                      { name: s.name }
+                    )}
+                    onClick={() => toggle(s.key)}
+                  >
+                    <Star
+                      className={
+                        favorites.has(s.key)
+                          ? 'fill-amber-400 text-amber-400'
+                          : 'text-muted-foreground'
+                      }
+                    />
+                  </Button>
+                  <div className="min-w-0 flex-1">
+                    <div title={s.name} className="truncate font-medium">
+                      {s.name}
+                    </div>
+                    <div
+                      title={s.group}
+                      className="truncate text-xs text-muted-foreground"
+                    >
+                      {groupLabel(s.group)}
+                    </div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!voice || busy}
+                    onClick={() => play(s)}
+                  >
+                    <Play />
+                    {t('tvPlay')}
+                  </Button>
+                </div>
+              ))}
+              {filtered.length > limit && (
+                <Button variant="ghost" onClick={() => setLimit((n) => n + 60)}>
+                  {t('tvMore')}
+                </Button>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
     </>
   );
 };
@@ -327,7 +487,8 @@ export const IptvButton = () => {
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="max-h-[90vh] overflow-auto sm:max-w-xl"
+          close={() => setOpen(false)}
+          className="max-h-[92vh] overflow-auto p-4 sm:max-w-4xl sm:p-6"
           aria-describedby={undefined}
         >
           <DialogTitle className="flex items-center gap-2">

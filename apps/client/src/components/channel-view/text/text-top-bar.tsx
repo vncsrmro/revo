@@ -1,3 +1,4 @@
+import { VoiceRoomIcon } from '../../voice-room-icon';
 import { ConversationHeaderTarget } from '@/components/top-bar/header-context';
 import { createPortal } from 'react-dom';
 import { PluginSlotRenderer } from '@/components/plugin-slot-renderer';
@@ -53,7 +54,7 @@ const TextTopbar = memo(
       }
 
       if (channel?.type === ChannelType.TEXT) {
-        return <Hash className="inline-block text-muted-foreground h-4 w-4" />;
+        return <VoiceRoomIcon channelId={channelId} name={channel?.name}><Hash className="inline-block text-muted-foreground h-4 w-4" /></VoiceRoomIcon>;
       }
 
       if (channel?.type === ChannelType.VOICE) {
@@ -63,7 +64,7 @@ const TextTopbar = memo(
       }
 
       return null;
-    }, [channel]);
+    }, [channel, channelId]);
 
     const header = (
       <div className={headerTarget ? 'revo-context-header flex min-w-0 flex-1 items-center' : 'revo-context-header flex h-14 shrink-0 border-b border-border bg-card px-4'}>

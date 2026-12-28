@@ -263,7 +263,7 @@ const ScreenShareCard = memo(
                 isPinned={isPinned}
                 handlePinToggle={handlePinToggle}
                 size={density.icon}
-                className={cardControlClass(isPinned)}
+                theaterEnabled={!isFullscreen}
               />
             )}
           </div>

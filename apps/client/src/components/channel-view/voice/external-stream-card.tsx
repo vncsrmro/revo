@@ -141,7 +141,7 @@ const ExternalStreamControls = memo(
               isPinned={isPinned}
               handlePinToggle={handlePinToggle}
               size={density.icon}
-              className={cardControlClass(isPinned)}
+              theaterEnabled={hasVideo && !isFullscreen}
             />
           )}
         </div>
@@ -156,7 +156,7 @@ type TExternalStreamCardProps = {
   isPinned?: boolean;
   cardId: string;
   onPin: (card: TPinnedCard) => void;
-  onUnpin: () => void;
+  onUnpin: (cardId: string) => void;
   className?: string;
   showPinControls: boolean;
   isAnyCardPinned?: boolean;
@@ -233,7 +233,7 @@ const ExternalStreamCard = memo(
 
     const handlePinToggle = useCallback(() => {
       if (isPinned) {
-        onUnpin?.();
+        onUnpin?.(cardId);
         resetZoom();
       } else {
         onPin({

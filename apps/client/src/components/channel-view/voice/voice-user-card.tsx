@@ -45,7 +45,7 @@ type TVoiceUserCardProps = {
   channelId: number;
   cardId: string;
   onPin: (card: TPinnedCard) => void;
-  onUnpin: () => void;
+  onUnpin: (cardId: string) => void;
   showPinControls?: boolean;
   voiceUser: TVoiceUser;
   className?: string;
@@ -96,7 +96,7 @@ const VoiceUserCard = memo(
 
     const handlePinToggle = useCallback(() => {
       if (isPinned) {
-        onUnpin?.();
+        onUnpin?.(cardId);
       } else {
         onPin({ id: cardId, type: PinnedCardType.USER, userId: userId });
       }
@@ -161,7 +161,7 @@ const VoiceUserCard = memo(
                   isPinned
                     ? 'w-16 h-16 md:w-20 md:h-20 lg:w-32 lg:h-32'
                     : isCompact
-                      ? 'size-16'
+                      ? 'size-8 -translate-y-2 text-xs'
                       : 'size-16 md:size-20'
                 )}
                 showStatusBadge={false}
@@ -177,7 +177,7 @@ const VoiceUserCard = memo(
               )}
             >
               {voiceUser.state.sharingScreen && !isOwnUser && (
-                <WatchScreenButton userId={userId} />
+                <WatchScreenButton userId={userId} compact={isCompact} />
               )}
               <PluginSlotRenderer
                 slotId={PluginSlot.VOICE_USER_CARD}
@@ -187,7 +187,7 @@ const VoiceUserCard = memo(
 
             <div
               className={cn(
-                'absolute top-0 right-0 z-10 justify-end',
+                'revo-user-actions absolute top-0 right-0 z-10 justify-end',
                 density.inset,
                 'flex',
                 'has-[[data-state=open]]:flex'
@@ -230,7 +230,6 @@ const VoiceUserCard = memo(
                     isPinned={isPinned}
                     handlePinToggle={handlePinToggle}
                     size={density.icon}
-                    className={cardControlClass(isPinned)}
                   />
                 )}
               </div>
@@ -273,6 +272,7 @@ const VoiceUserCard = memo(
                     'block truncate leading-none font-semibold',
                     density.label
                   )}
+                  title={voiceUser.name}
                   style={roleColor ? { color: roleColor } : undefined}
                 >
                   {voiceUser.name}

@@ -1,3 +1,4 @@
+import { RoomIconDialog } from '@/components/room-icon-dialog';
 import { ServerScreen } from '@/components/server-screens/screens';
 import {
   openVoiceChatSidebar,
@@ -18,7 +19,8 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger
 } from '@sharkord/ui';
-import { memo, useCallback } from 'react';
+import { ImagePlus } from 'lucide-react';
+import { memo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -30,6 +32,7 @@ type TChannelContextMenuProps = {
 const ChannelContextMenu = memo(
   ({ children, channelId }: TChannelContextMenuProps) => {
     const { t } = useTranslation('sidebar');
+    const [editingIcon, setEditingIcon] = useState(false);
     const can = useCan();
     const channel = useChannelById(channelId);
 
@@ -75,34 +78,50 @@ const ChannelContextMenu = memo(
     }, [channelId]);
 
     return (
-      <ContextMenu>
-        <ContextMenuTrigger>{children}</ContextMenuTrigger>
-        <ContextMenuContent>
-          <ContextMenuLabel>{channel?.name}</ContextMenuLabel>
-          <ContextMenuSeparator />
-          {isVoiceChannel && (
-            <ContextMenuItem onClick={onOpenChat}>
-              {t('openChat')}
-            </ContextMenuItem>
-          )}
-          <ContextMenuItem onClick={onToggleMuteClick}>
-            {isMuted ? t('unmuteChannel') : t('muteChannel')}
-          </ContextMenuItem>
-          {canEditChannel && (
-            <>
-              <ContextMenuSeparator />
-              <ContextMenuItem onClick={onEditClick}>
-                {t('editLabel')}
+      <>
+        <ContextMenu>
+          <ContextMenuTrigger>{children}</ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuLabel>{channel?.name}</ContextMenuLabel>
+            <ContextMenuSeparator />
+            {isVoiceChannel && (
+              <ContextMenuItem onClick={onOpenChat}>
+                {t('openChat')}
               </ContextMenuItem>
-            </>
-          )}
-          {canManageChannels && (
-            <ContextMenuItem variant="destructive" onClick={onDeleteClick}>
-              {t('deleteLabel')}
+            )}
+            <ContextMenuItem onClick={onToggleMuteClick}>
+              {isMuted ? t('unmuteChannel') : t('muteChannel')}
             </ContextMenuItem>
-          )}
-        </ContextMenuContent>
-      </ContextMenu>
+            {channel && !channel.isDm && (
+              <ContextMenuItem onSelect={() => setEditingIcon(true)}>
+                <ImagePlus className="size-4" />
+                {t('roomIconChange')}
+              </ContextMenuItem>
+            )}
+            {canEditChannel && (
+              <>
+                <ContextMenuSeparator />
+                <ContextMenuItem onClick={onEditClick}>
+                  {t('editLabel')}
+                </ContextMenuItem>
+              </>
+            )}
+            {canManageChannels && (
+              <ContextMenuItem variant="destructive" onClick={onDeleteClick}>
+                {t('deleteLabel')}
+              </ContextMenuItem>
+            )}
+          </ContextMenuContent>
+        </ContextMenu>
+        {editingIcon && channel && (
+          <RoomIconDialog
+            channelId={channelId}
+            name={channel.name}
+            voice={isVoiceChannel}
+            close={() => setEditingIcon(false)}
+          />
+        )}
+      </>
     );
   }
 );

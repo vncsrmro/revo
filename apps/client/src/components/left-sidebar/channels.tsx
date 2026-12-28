@@ -39,6 +39,7 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ChannelContextMenu } from '../context-menus/channel';
+import { VoiceRoomIcon } from '../voice-room-icon';
 import { CallDuration } from './call-duration';
 import { ExternalStream } from './external-stream';
 import {
@@ -132,10 +133,11 @@ const Voice = memo(
             'ring-1 ring-primary bg-accent/40': isDragOver
           })}
         >
-          {isVoiceActive ? (
+          <VoiceRoomIcon channelId={channel.id} name={channel.name}>
+            {!isVoiceActive && <Volume2 className="h-4 w-4" />}
+          </VoiceRoomIcon>
+          {isVoiceActive && (
             <Waveform isScreenSharing={someoneIsSharingScreen} />
-          ) : (
-            <Volume2 className="h-4 w-4" />
           )}
 
           <span className={cn('flex-1 truncate', { 'opacity-50': isMuted })}>
@@ -193,7 +195,9 @@ const Text = memo(({ channel, ...props }: TTextProps) => {
 
   return (
     <ItemWrapper {...props}>
-      <Hash className="h-4 w-4" />
+      <VoiceRoomIcon channelId={channel.id} name={channel.name}>
+        <Hash className="h-4 w-4" />
+      </VoiceRoomIcon>
       <span className={cn('flex-1 truncate', { 'opacity-50': isMuted })}>
         {channel.name}
       </span>

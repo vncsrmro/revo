@@ -9,11 +9,16 @@ import { StreamKind } from '@sharkord/shared';
 import { MonitorPlay, MonitorX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-type TWatchScreenButtonProps = { userId: number; channelId?: number };
+type TWatchScreenButtonProps = {
+  userId: number;
+  channelId?: number;
+  compact?: boolean;
+};
 
 export const WatchScreenButton = ({
   userId,
-  channelId
+  channelId,
+  compact = false
 }: TWatchScreenButtonProps) => {
   const { t } = useTranslation('common');
   const {
@@ -39,7 +44,7 @@ export const WatchScreenButton = ({
       title={label}
       aria-disabled={!ready}
       className={
-        sidebar
+        sidebar || compact
           ? 'inline-flex items-center rounded bg-rose-500/20 p-1 text-rose-400 hover:bg-rose-500/40'
           : 'inline-flex items-center gap-1 rounded-md bg-rose-700 px-2 py-1 text-xs font-semibold text-white shadow hover:bg-rose-600'
       }
@@ -57,7 +62,7 @@ export const WatchScreenButton = ({
       }}
     >
       <Icon className="size-4" />
-      {!sidebar && label}
+      {!sidebar && !compact && label}
     </button>
   );
 };

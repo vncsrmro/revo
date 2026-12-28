@@ -68,10 +68,12 @@ const VoiceChannel = memo(({ channelId }: TChannelProps) => {
     (cardId?: string) => {
       if (typeof cardId === 'string') {
         manuallyUnpinnedRef.current.add(cardId);
+      } else {
+        pinnedCards.forEach((card) => manuallyUnpinnedRef.current.add(card.id));
       }
       rawUnpinCard(cardId);
     },
-    [rawUnpinCard]
+    [rawUnpinCard, pinnedCards]
   );
 
   useEffect(() => {
@@ -275,7 +277,10 @@ const VoiceChannel = memo(({ channelId }: TChannelProps) => {
     <div className="revo-voice-stage flex flex-col size-full min-h-0 relative bg-background overflow-hidden group/voice-stage">
       <VoiceHeader channelId={channelId} />
       {cards.length > 0 ? (
-        <VoiceGrid pinnedCardIds={pinnedCards.map((c) => c.id)}>
+        <VoiceGrid
+          onReturnToGrid={() => unpinCard()}
+          pinnedCardIds={pinnedCards.map((c) => c.id)}
+        >
           {cards}
         </VoiceGrid>
       ) : (

@@ -1,5 +1,10 @@
 import { expect, test } from 'bun:test';
-import { filterStations, providerPlaylist, readStations } from '../iptv';
+import {
+  filterStations,
+  providerPlaylist,
+  readStations,
+  stationCatalog
+} from '../iptv';
 
 test('builds a provider M3U from a domain with port and safely encodes fields', () => {
   const url = new URL(providerPlaylist('tv.example:8443', 'a+b', 'p&? #')!);
@@ -49,4 +54,55 @@ test('favorites follow name and group when the order changes', () => {
 test('rejects failed and unknown playlist responses', () => {
   expect(() => readStations({ channels: [], error: 'offline' })).toThrow();
   expect(() => readStations(null)).toThrow();
+});
+
+test('categories merge accents and separators but preserve provider keys', () => {
+  const stations = readStations({
+    channels: [
+      { id: 1, name: 'Arena HD', group: 'BR | Esportes' },
+      { id: 2, name: 'Arena 2', group: 'br - ESPORTES' },
+      { id: 3, name: 'Jornal', group: 'Notícias' },
+      { id: 4, name: 'Som' },
+      { id: 5, name: 'Outro', group: 'noticias' }
+    ]
+  });
+  const favorites = new Set([stations[1]!.key]);
+  const catalog = stationCatalog(stations, '', favorites);
+  expect(catalog.categories.map((c) => c.stations.length)).toEqual([2, 2, 1]);
+  expect(catalog.stars).toEqual([stations[1]!]);
+  expect(catalog.categories.find((c) => c.id === '')?.stations).toEqual([
+    stations[3]!
+  ]);
+  expect(stations[1]!.key).toBe(JSON.stringify(['br - ESPORTES', 'Arena 2']));
+  const result = stationCatalog(stations, 'esportes hd arena', favorites);
+  expect(result.all).toEqual([stations[0]!]);
+  expect(result.stars).toHaveLength(0);
+  expect(
+    result.categories.find((c) => c.id === 'noticias')?.stations
+  ).toHaveLength(0);
+});
+
+test('film and series shortcuts keep live sports, radio and adult groups separate', () => {
+  const stations = readStations({
+    channels: [
+      'Filmes Ação',
+      'Cine: Jackie Chan',
+      'TNT Séries FHD',
+      'Brasileirão Série C',
+      '24H-MARVEL-FILMES 1',
+      '24H-O MASKARA SERIE ANIMADA',
+      'Cine',
+      'Cinema'
+    ].map((name, id) => ({
+      id,
+      name,
+      group: ['', '', '', '', '', '', 'RADIOS', 'ADULTOS'][id]
+    }))
+  });
+  const catalog = stationCatalog(stations, '', new Set());
+  expect(catalog.sections.get('movies')?.map((s) => s.id)).toEqual([0, 1, 4]);
+  expect(catalog.sections.get('series')?.map((s) => s.id)).toEqual([2, 5]);
+  expect(catalog.sections.get('sports')?.map((s) => s.id)).toEqual([3]);
+  expect(catalog.sections.get('nonstop')?.map((s) => s.id)).toEqual([4, 5]);
+  expect(catalog.all).toHaveLength(8);
 });

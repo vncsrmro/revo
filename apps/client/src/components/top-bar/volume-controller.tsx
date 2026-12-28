@@ -49,6 +49,7 @@ const AudioStreamControl = memo(
     const { t } = useTranslation('topbar');
     const { volumes, getVolume, setVolume, toggleMute } = useVolumeControl();
     const volume = getVolume(volumeKey);
+    const filterKey = 'vozlimpa-' + volumeKey;
     const eqKey = 'presence-' + volumeKey;
     const presence = volumes[eqKey] ?? 0;
     const isMuted = volume === 0;
@@ -101,21 +102,36 @@ const AudioStreamControl = memo(
           </div>
         </div>
         {type === AudioStreamType.Voice && (
-          <details className="text-xs text-muted-foreground pb-2">
-            <summary className="cursor-pointer">
-              {t('presence')} · {presence} dB
-            </summary>
-            <input
-              type="range"
-              aria-label={t('presence') + ' ' + name}
-              className="w-full"
-              min={-6}
-              max={6}
-              step={1}
-              value={presence}
-              onChange={(event) => setVolume(eqKey, event.target.valueAsNumber)}
-            />
-          </details>
+          <>
+            <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs">
+              <input
+                type="checkbox"
+                checked={volumes[filterKey] === 1}
+                onChange={(event) =>
+                  setVolume(filterKey, event.target.checked ? 1 : 0)
+                }
+                aria-label={t('receivedFilter') + ' · ' + name}
+              />
+              {t('receivedFilter')}
+            </label>
+            <details className="text-xs text-muted-foreground pb-2">
+              <summary className="cursor-pointer">
+                {t('presence')} · {presence} dB
+              </summary>
+              <input
+                type="range"
+                aria-label={t('presence') + ' ' + name}
+                className="w-full"
+                min={-6}
+                max={6}
+                step={1}
+                value={presence}
+                onChange={(event) =>
+                  setVolume(eqKey, event.target.valueAsNumber)
+                }
+              />
+            </details>
+          </>
         )}
       </div>
     );

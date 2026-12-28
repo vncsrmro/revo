@@ -1,4 +1,6 @@
 {
+  "receivedFilter": "Voz Limpa · only for me",
+  "receivedFilterFailed": "Voz Limpa failed. You are hearing the original audio.",
   "windowsVolume": "REVO in Windows mixer · {{level}}%",
   "lowMixer": "Low volume. Check REVO under Settings → System → Sound → Volume mixer.",
   "voiceMaster": "All voices",

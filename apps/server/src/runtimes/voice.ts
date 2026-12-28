@@ -1,3 +1,4 @@
+import { MusicQueue } from '../helpers/music-queue';
 import {
   getErrorMessage,
   ServerEvents,
@@ -154,6 +155,8 @@ const EXTERNAL_STREAM_ID_BASE = 1_000_000;
 
 class VoiceRuntime {
   public readonly id: number;
+  public music = new MusicQueue();
+
   private state: TChannelState = {
     users: [],
     externalStreams: {},
@@ -531,7 +534,9 @@ class VoiceRuntime {
   public removeUser = (userId: number) => {
     const user = this.getUser(userId);
 
+    this.music.leave(userId);
     if (user && this.state.users.length === 1) {
+      this.music = new MusicQueue();
       this.state.activeSince = null;
       this.publishChannelState();
     }
