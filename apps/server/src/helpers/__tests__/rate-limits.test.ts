@@ -13,7 +13,10 @@ describe('rate limits', () => {
   });
 
   test('should fill a limiter missing from the saved value with its default', () => {
-    const { search: _search, ...overrides } = DEFAULT_RATE_LIMITERS.overrides;
+    const overrides: Partial<TRateLimiters['overrides']> = {
+      ...DEFAULT_RATE_LIMITERS.overrides
+    };
+    delete overrides[RateLimiter.SEARCH];
     const stored = {
       ...DEFAULT_RATE_LIMITERS,
       global: { maxRequests: 200, windowMs: 60_000 },

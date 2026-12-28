@@ -1033,7 +1033,10 @@ describe('others router', () => {
 
     test('should refuse limits with an override missing', async () => {
       const { caller } = await initTest(1);
-      const { search: _search, ...overrides } = DEFAULT_RATE_LIMITERS.overrides;
+      const overrides: Partial<TRateLimiters['overrides']> = {
+        ...DEFAULT_RATE_LIMITERS.overrides
+      };
+      delete overrides[RateLimiter.SEARCH];
 
       await expect(
         caller.others.updateRateLimits({
