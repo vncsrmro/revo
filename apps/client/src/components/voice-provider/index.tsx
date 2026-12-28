@@ -517,35 +517,20 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
 
   const setStreamPaused = useCallback(
     async (remoteId: number, kind: TPausableStreamKind, paused: boolean) => {
-      savePausedStreamToStorage(remoteId, kind, paused);
-
-      const kinds: TPausableStreamKind[] = [kind];
-
-      // screen audio shares the stored choice, but its consumer has to be paused separately
-      if (
-        kind === StreamKind.SCREEN &&
-        consumers.current[remoteId]?.[StreamKind.SCREEN_AUDIO]
-      ) {
-        kinds.push(StreamKind.SCREEN_AUDIO);
+      // screen players mount only on request and manage both tracks through visibility
+      if (kind === StreamKind.SCREEN) {
+        setRemoteStreamPaused(remoteId, kind, paused);
+        return;
       }
-
+      savePausedStreamToStorage(remoteId, kind, paused);
       try {
         const trpc = getTRPCClient();
-
-        await Promise.all(
-          kinds.map((consumerKind) =>
-            trpc.voice.setConsumerPaused.mutate({
-              remoteId,
-              kind: consumerKind,
-              paused: paused || isStreamHidden(remoteId, consumerKind)
-            })
-          )
-        );
-
-        kinds.forEach((consumerKind) => {
-          setRemoteStreamPaused(remoteId, consumerKind, paused);
+        await trpc.voice.setConsumerPaused.mutate({
+          remoteId,
+          kind,
+          paused: paused || isStreamHidden(remoteId, kind)
         });
-
+        setRemoteStreamPaused(remoteId, kind, paused);
         voiceLogger.info('consumer: paused changed', {
           remoteId,
           kind,
@@ -559,7 +544,7 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
         });
       }
     },
-    [consumers, setRemoteStreamPaused, isStreamHidden]
+    [setRemoteStreamPaused, isStreamHidden]
   );
 
   const setStreamVisible = useCallback(
@@ -576,7 +561,12 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
 
       if (count > 0 === nextCount > 0) return;
 
-      if (remotePausedStreamsRef.current[key]) return;
+      if (
+        kind !== StreamKind.SCREEN &&
+        kind !== StreamKind.SCREEN_AUDIO &&
+        remotePausedStreamsRef.current[key]
+      )
+        return;
       if (!consumers.current[remoteId]?.[kind]) return;
 
       try {
@@ -588,6 +578,10 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
           paused: !visible
         });
       } catch (error) {
+        if (visible && kind === StreamKind.SCREEN) {
+          setRemoteStreamPaused(remoteId, kind, true);
+          toast.error(i18n.t('common:screenUnavailable'));
+        }
         voiceLogger.error('consumer: visibility change failed', error, {
           remoteId,
           kind,
@@ -595,7 +589,7 @@ const VoiceProvider = memo(({ children }: TVoiceProviderProps) => {
         });
       }
     },
-    [consumers]
+    [consumers, setRemoteStreamPaused]
   );
 
   const {

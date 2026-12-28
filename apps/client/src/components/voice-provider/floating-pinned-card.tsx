@@ -4,7 +4,7 @@ import {
   useIsCurrentVoiceChannelSelected
 } from '@/features/server/channels/hooks';
 import { useOwnUserId, useUserById } from '@/features/server/users/hooks';
-import { usePinnedCard } from '@/features/server/voice/hooks';
+import { usePinnedCard, useVoice } from '@/features/server/voice/hooks';
 import type { TRemoteStreams } from '@/types';
 import { StreamKind, type TPausableStreamKind } from '@sharkord/shared';
 import { IconButton } from '@sharkord/ui';
@@ -34,6 +34,7 @@ const FloatingPinnedCard = memo(
     const videoRef = useRef<HTMLVideoElement>(null);
     const [open, setOpen] = useState(true);
     const pinnedCard = usePinnedCard();
+    const { isStreamPaused, setStreamPaused } = useVoice();
     const ownUserId = useOwnUserId();
     const currentVoiceChannelSelected = useCurrentVoiceChannelId();
     const isCurrentVoiceChannelSelected = useIsCurrentVoiceChannelSelected();
@@ -57,20 +58,28 @@ const FloatingPinnedCard = memo(
       }
 
       if (pinnedCard.userId === ownUserId) {
-        return { stream: localScreenShareStream || localVideoStream };
+        return {
+          stream:
+            pinnedCard.type === PinnedCardType.SCREEN_SHARE
+              ? localScreenShareStream
+              : localVideoStream
+        };
       }
 
       const streamInfo = remoteUserStreams[pinnedCard.userId];
 
       if (!streamInfo) return undefined;
 
-      if (streamInfo.screen) {
+      if (pinnedCard.type === PinnedCardType.SCREEN_SHARE) {
+        if (isStreamPaused(pinnedCard.userId, StreamKind.SCREEN))
+          return undefined;
         return { stream: streamInfo.screen, kind: StreamKind.SCREEN };
       }
 
       return { stream: streamInfo.video, kind: StreamKind.VIDEO };
     }, [
       pinnedCard,
+      isStreamPaused,
       remoteUserStreams,
       externalStreams,
       ownUserId,
@@ -92,8 +101,12 @@ const FloatingPinnedCard = memo(
     );
 
     const onCloseClick = useCallback(() => {
+      if (pinnedCard && pinnedCardVideoKind === StreamKind.SCREEN) {
+        setStreamPaused(pinnedCard.userId, StreamKind.SCREEN, true);
+        return;
+      }
       setOpen(false);
-    }, []);
+    }, [pinnedCard, pinnedCardVideoKind, setStreamPaused]);
 
     const onGoToVoiceChannelClick = useCallback(() => {
       setSelectedChannelId(currentVoiceChannelSelected);

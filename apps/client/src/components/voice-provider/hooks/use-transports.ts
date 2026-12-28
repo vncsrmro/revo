@@ -383,6 +383,8 @@ const useTransports = ({
         cleanupEvents.forEach((event) => {
           // @ts-expect-error - YOLO
           newConsumer?.on(event, () => {
+            if (consumers.current[remoteId]?.[consumerKind] !== newConsumer)
+              return;
             voiceLogger.info('consumer: cleanup event', {
               event,
               remoteId,
@@ -406,7 +408,7 @@ const useTransports = ({
 
             setRemoteConsumerType(remoteId, kind, undefined);
             setRemoteStreamQualityLayers(remoteId, kind, []);
-            setRemoteStreamPaused(remoteId, kind, false);
+            setRemoteStreamPaused(remoteId, kind, kind === StreamKind.SCREEN);
           });
         });
 

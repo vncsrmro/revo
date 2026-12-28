@@ -7,8 +7,9 @@ import { useStreamQualityData } from '@/hooks/use-stream-quality-data';
 import { cn } from '@/lib/utils';
 import { StreamKind } from '@sharkord/shared';
 import { IconButton } from '@sharkord/ui';
-import { Monitor, ZoomIn, ZoomOut } from 'lucide-react';
-import { memo, useCallback, useEffect, useRef } from 'react';
+import { Monitor, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { memo, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CardTheme } from './card-theme';
 import { FullscreenButton } from './fullscreen-button';
 import {
@@ -23,12 +24,9 @@ import {
   type TPinnedCard
 } from './hooks/use-pin-card-controller';
 import { useScreenShareZoom } from './hooks/use-screen-share-zoom';
-import { useStreamPause } from './hooks/use-stream-pause';
 import { useStreamVisibility } from './hooks/use-stream-visibility';
 import { useVoiceRefs } from './hooks/use-voice-refs';
 import { OwnScreenShareInfo } from './own-screen-share-info';
-import { PauseButton } from './pause-button';
-import { PausedStreamOverlay } from './paused-stream-overlay';
 import { PictureInPictureButton } from './picture-in-picture-button';
 import { PinButton } from './pin-button';
 import { QualityButton } from './quality-button';
@@ -75,7 +73,14 @@ const ScreenShareCard = memo(
       hasScreenShareAudioStream
     } = useVoiceRefs(userId, undefined, user ? 'screen' : undefined);
 
-    const { getConsumerCodec, isStreamUnplayable } = useVoice();
+    const { t } = useTranslation('common');
+    const {
+      remoteUserStreams,
+      setStreamVisible,
+      setStreamPaused,
+      getConsumerCodec,
+      isStreamUnplayable
+    } = useVoice();
     const isUnplayable =
       !isOwnUser && isStreamUnplayable(userId, StreamKind.SCREEN);
     const { isHovered, onMouseEnter, onMouseLeave } = useIsHovered();
@@ -133,21 +138,14 @@ const ScreenShareCard = memo(
       }
     }, [isPinned, onPin, onUnpin, cardId, userId, resetZoom]);
 
-    const { isPaused } = useStreamPause(userId, StreamKind.SCREEN);
-    const wasPausedRef = useRef(isPaused);
+    const audio = remoteUserStreams[userId]?.[StreamKind.SCREEN_AUDIO];
     useEffect(() => {
-      if (!wasPausedRef.current && isPaused && isPinned) {
-        onUnpin?.(cardId);
-      } else if (wasPausedRef.current && !isPaused && !isPinned) {
-        onPin({
-          id: cardId,
-          type: PinnedCardType.SCREEN_SHARE,
-          userId
-        });
-      }
-      wasPausedRef.current = isPaused;
-    }, [isPaused, isPinned, onPin, onUnpin, cardId, userId]);
-
+      if (isOwnUser || !audio || !hasScreenShareStream) return;
+      setStreamVisible(userId, StreamKind.SCREEN_AUDIO, true);
+      return () => {
+        setStreamVisible(userId, StreamKind.SCREEN_AUDIO, false);
+      };
+    }, [audio, hasScreenShareStream, isOwnUser, userId, setStreamVisible]);
     const handleMouseLeave = useCallback(() => {
       handleMouseUp();
       onMouseLeave();
@@ -192,10 +190,6 @@ const ScreenShareCard = memo(
           }}
         />
 
-        {!isOwnUser && (
-          <PausedStreamOverlay streamId={userId} kind={StreamKind.SCREEN} />
-        )}
-
         {isUnplayable && <UnplayableStreamOverlay title={user.name} />}
 
         <audio
@@ -220,9 +214,12 @@ const ScreenShareCard = memo(
               className={cardControlClass()}
             />
             {!isOwnUser && (
-              <PauseButton
-                streamId={userId}
-                kind={StreamKind.SCREEN}
+              <IconButton
+                variant="ghost"
+                icon={X}
+                title={t('stopWatchingScreen')}
+                aria-label={t('stopWatchingScreen')}
+                onClick={() => setStreamPaused(userId, StreamKind.SCREEN, true)}
                 size={density.icon}
                 className={cardControlClass()}
               />
