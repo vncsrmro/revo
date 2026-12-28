@@ -73,7 +73,7 @@ const ScreenShareCard = memo(
       screenShareAudioRef,
       hasScreenShareStream,
       hasScreenShareAudioStream
-    } = useVoiceRefs(userId);
+    } = useVoiceRefs(userId, undefined, user ? 'screen' : undefined);
 
     const { getConsumerCodec, isStreamUnplayable } = useVoice();
     const isUnplayable =

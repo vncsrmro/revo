@@ -2,6 +2,7 @@
 
 mod audio_capture;
 mod hotkeys;
+mod playback;
 mod process_loopback;
 mod settings;
 mod tray;
@@ -38,6 +39,11 @@ const DESKTOP_BRIDGE_JS: &str = r#"
   }
 
   window.__revoDesktop = {
+    playbackLevel: function () {
+      var core = tauriCore();
+      if (!core) return Promise.resolve(null);
+      return core.invoke('playback_level');
+    },
     updateVoiceTrayState: function (state) {
       pushTrayState(state || {});
     },
@@ -236,6 +242,7 @@ fn main() {
         .manage(audio_capture::AudioCaptureManager::default())
         .manage(settings::SettingsManager::default())
         .invoke_handler(tauri::generate_handler![
+            playback::playback_level,
             tray::update_voice_tray_state,
             hotkeys::set_hotkeys,
             hotkeys::get_hotkey_capabilities,

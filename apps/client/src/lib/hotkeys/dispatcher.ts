@@ -33,11 +33,19 @@ const isBinding = (value: unknown): value is THotkeyBinding => {
   return typeof actionId === 'string' && typeof combo === 'string';
 };
 
-// mouse buttons were bindable in an earlier version and can no longer fire
+// the Windows Tauri client still handles middle and side mouse buttons
 const isLegacyMouseCombo = (combo: string) => {
   const parts = combo.split('+');
 
-  return parts.some((part) => part.startsWith('Mouse'));
+  const nativeMouse =
+    typeof window !== 'undefined' &&
+    '__revoDesktop' in window &&
+    /Windows/i.test(window.navigator.userAgent);
+
+  return parts.some(
+    (part) =>
+      part.startsWith('Mouse') && !(nativeMouse && /^Mouse[345]$/.test(part))
+  );
 };
 
 const loadBindings = (): THotkeyBinding[] => {
@@ -50,7 +58,9 @@ const loadBindings = (): THotkeyBinding[] => {
     return [];
   }
 
-  return stored.filter((bind) => isBinding(bind));
+  return stored.filter(
+    (bind) => isBinding(bind) && !isLegacyMouseCombo(bind.combo)
+  );
 };
 
 const createHotkeyDispatcher = () => {

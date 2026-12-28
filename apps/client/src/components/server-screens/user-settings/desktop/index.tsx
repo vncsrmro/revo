@@ -107,7 +107,6 @@ const DesktopAppSettings = memo(() => {
       <Group
         label="Iniciar com o sistema"
         description="Abre o REVO automaticamente quando você ligar o computador (Windows ou macOS)."
-        horizontal
       >
         <Switch
           disabled={loading}
@@ -119,7 +118,6 @@ const DesktopAppSettings = memo(() => {
       <Group
         label="Minimizar para a bandeja ao fechar"
         description="Ao clicar no X da janela, mantém o REVO rodando em segundo plano na bandeja do sistema."
-        horizontal
       >
         <Switch
           disabled={loading}
@@ -131,7 +129,6 @@ const DesktopAppSettings = memo(() => {
       <Group
         label="Iniciar minimizado na bandeja"
         description="Inicia o REVO oculto na bandeja sem abrir a janela principal na tela."
-        horizontal
       >
         <Switch
           disabled={loading}

@@ -34,6 +34,15 @@ const applyAudioOutputDevice = async (
   } catch (error) {
     console.warn('Failed to set output device:', error);
 
+    let usingDefault = audioElementWithSink.sinkId === '';
+    if (!usingDefault && sinkId) {
+      try {
+        await audioElementWithSink.setSinkId('');
+        usingDefault = true;
+      } catch (fallbackError) {
+        console.warn('Default output unavailable', fallbackError);
+      }
+    }
     const now = Date.now();
     const lastWarningAt = lastOutputWarningByDevice.get(playbackId) ?? 0;
     const isOutsideCooldown = now - lastWarningAt > OUTPUT_WARNING_COOLDOWN_MS;
@@ -41,7 +50,9 @@ const applyAudioOutputDevice = async (
     if (showWarning && isOutsideCooldown) {
       lastOutputWarningByDevice.set(playbackId, now);
       toast.warning(
-        'Could not switch to the selected speaker. Using default output.'
+        usingDefault
+          ? 'Selected output unavailable. Using default output.'
+          : 'Could not switch audio output. Check your device.'
       );
     }
 
