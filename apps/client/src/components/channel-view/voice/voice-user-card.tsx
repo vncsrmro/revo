@@ -45,7 +45,7 @@ type TVoiceUserCardProps = {
   channelId: number;
   cardId: string;
   onPin: (card: TPinnedCard) => void;
-  onUnpin: () => void;
+  onUnpin: (cardId: string) => void;
   showPinControls?: boolean;
   voiceUser: TVoiceUser;
   className?: string;
@@ -96,7 +96,7 @@ const VoiceUserCard = memo(
 
     const handlePinToggle = useCallback(() => {
       if (isPinned) {
-        onUnpin?.();
+        onUnpin?.(cardId);
       } else {
         onPin({ id: cardId, type: PinnedCardType.USER, userId: userId });
       }
@@ -230,7 +230,6 @@ const VoiceUserCard = memo(
                     isPinned={isPinned}
                     handlePinToggle={handlePinToggle}
                     size={density.icon}
-                    className={cardControlClass(isPinned)}
                   />
                 )}
               </div>
