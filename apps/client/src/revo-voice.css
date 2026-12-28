@@ -14,7 +14,18 @@
 .revo-participant-strip { scrollbar-width: thin; }
 .revo-participant-strip .revo-voice-user-label { padding: 0 4px 3px; }
 .revo-participant-strip .revo-voice-user-label > div { height: 20px; max-width: 100%; }
-.revo-participant-strip .revo-voice-user-label svg { flex-shrink: 0; }
+.revo-participant-strip .revo-voice-user [data-slot=avatar] {
+  box-shadow: 0 0 0 1px #ffffff38, 0 1px 4px #0009;
+}
+.revo-participant-strip .revo-voice-user [data-slot=avatar] :is(img, canvas) {
+  object-fit: contain;
+  image-rendering: auto;
+}
+.revo-participant-strip .revo-voice-user-label svg {
+  flex-shrink: 0;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 1px 1px #000b);
+}
 .revo-participant-strip .revo-user-actions { max-width: 100%; }
 .revo-participant-strip .revo-user-actions > div { height: auto; flex-wrap: wrap; justify-content: flex-end; }
 @media (hover: hover) {
