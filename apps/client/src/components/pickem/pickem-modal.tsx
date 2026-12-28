@@ -3,15 +3,7 @@ import { useOwnUserId, useUserById } from '@/features/server/users/hooks';
 import { getFileUrl } from '@/helpers/get-file-url';
 import { Permission } from '@sharkord/shared';
 import { Dialog, DialogContent, DialogTitle } from '@sharkord/ui';
-import {
-  ArrowLeft,
-  Package,
-  RefreshCw,
-  Shield,
-  Target,
-  Trophy,
-  Zap
-} from 'lucide-react';
+import { ArrowLeft, Package, RefreshCw, Shield, Trophy } from 'lucide-react';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { CasesView } from './cases-view';
 import './cs2-hub.css';

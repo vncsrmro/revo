@@ -359,6 +359,24 @@ describe('hotkey dispatcher', () => {
     ]);
   });
 
+  it('keeps supported Windows mouse buttons in REVO Desktop', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { __revoDesktop: {}, navigator: { userAgent: 'Windows NT 10.0' } }
+    });
+    try {
+      const binding = { actionId: MUTE.id, combo: 'ctrl+Mouse4' };
+      localStorage.setItem(
+        'sharkord-hotkey-bindings',
+        JSON.stringify([binding, { actionId: PTT.id, combo: 'Mouse1' }])
+      );
+      expect(createHotkeyDispatcher().getState().bindings).toEqual([binding]);
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'window', original);
+      else Reflect.deleteProperty(globalThis, 'window');
+    }
+  });
   it('asks the source to try again, and does nothing without one', () => {
     const dispatcher = createHotkeyDispatcher();
     const fake = createFakeSource();

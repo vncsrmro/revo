@@ -2,7 +2,6 @@ import { usePushToTalkActive } from '@/features/app/hooks';
 import { useCurrentVoiceChannelId } from '@/features/server/channels/hooks';
 import { ownVoiceStateSelector } from '@/features/server/voice/selectors';
 import { store } from '@/features/store';
-import { hotkeysLogger } from '@/helpers/browser-logger';
 import { useHotkeyAction } from '@/hooks/use-hotkeys';
 import { CoreHotkeyAction } from '@/lib/hotkeys/actions';
 import type { THotkeyPhase } from '@/lib/hotkeys/types';

@@ -50,7 +50,6 @@ import { useMicrophoneTest } from './hooks/use-microphone-test';
 import { useWebcamTest } from './hooks/use-webcam-test';
 import { MicModeGroup } from './mic-mode-group';
 import { MicrophoneTestLevelBar } from './microphone-test-level-bar';
-import { SupressionHelp } from './supression-help';
 import { VoiceFilterControls } from './voice-filter-controls';
 
 const DEFAULT_NAME = 'default';
