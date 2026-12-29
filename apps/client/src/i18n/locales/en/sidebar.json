@@ -1,4 +1,9 @@
 {
+  "furiaStale": "Last known",
+  "furiaNext": "Next match",
+  "furiaPending": "To be announced",
+  "furiaCheck": "Check HLTV schedule",
+  "furiaUnits": "Days,Hours,Min,Sec",
   "musicLabel": "Music",
   "musicJoin": "Join a voice channel to listen together.",
   "musicPlaceholder": "Song title or link",

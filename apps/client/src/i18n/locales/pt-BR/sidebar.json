@@ -1,4 +1,9 @@
 {
+  "furiaStale": "Sem atualização",
+  "furiaNext": "Próximo jogo",
+  "furiaPending": "Aguardando definição",
+  "furiaCheck": "Ver agenda no HLTV",
+  "furiaUnits": "Dias,Horas,Min,Seg",
   "musicLabel": "Música",
   "musicJoin": "Entre em uma sala de voz para ouvir com seus amigos.",
   "musicPlaceholder": "Nome da música ou link",

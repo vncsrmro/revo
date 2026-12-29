@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { TestId } from '@sharkord/shared';
 import { memo, useState } from 'react';
 import { FuriaTribute } from '../furia-tribute';
+import { FuriaMatch } from '../furia-tribute/furia-match';
 import { Categories } from './categories';
 import { DirectMessages } from './direct-messages';
 import { DmButton } from './direct-messages/dm-button';
@@ -79,6 +80,7 @@ const LeftSidebar = memo(({ className, inert }: TLeftSidebarProps) => {
         </div>
       </div>
       <FuriaTribute />
+      <FuriaMatch />
       <div className="space-y-0.5 border-b border-border px-2 py-2">
         {publicSettings?.directMessagesEnabled && <DmButton />}
         <ThreadsButton />
