@@ -99,8 +99,14 @@ const buildBrokenTailFolder = () => {
   return folder;
 };
 
-afterAll(() => {
-  fs.rmSync(workDir, { recursive: true, force: true });
+afterAll(async () => {
+  // SQLite statements may still hold a file handle until finalized on Windows.
+  if (process.platform === 'win32') Bun.gc(true);
+  await fs.promises.rm(workDir, {
+    recursive: true,
+    force: true,
+    maxRetries: 4
+  });
 });
 
 describe('migrations', () => {

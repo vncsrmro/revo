@@ -217,20 +217,27 @@ describe('downloadPlugin', () => {
     ).rejects.toThrow('outside the extraction directory');
   });
 
-  // Bun.Archive builds regular files only, so the link has to be made on disk:
-  // it is what an extracted archive carrying one would leave behind
+  // Use a real directory link on Windows without requiring elevated privileges.
   test('should refuse an extracted archive that carries a symlink', async () => {
     const extracted = await fs.mkdtemp(path.join(os.tmpdir(), 'symlink-'));
-
-    await fs.mkdir(path.join(extracted, 'plugin-linky'));
-    await fs.writeFile(path.join(extracted, 'plugin-linky/a.txt'), 'x');
-    await fs.symlink('/etc/passwd', path.join(extracted, 'plugin-linky/link'));
-
-    await expect(assertNoLinks(extracted)).rejects.toThrow(
-      'Plugins cannot ship links'
-    );
-
-    await fs.rm(extracted, { recursive: true, force: true });
+    try {
+      const folder = path.join(extracted, 'plugin-linky');
+      await fs.mkdir(folder);
+      const target = path.join(folder, 'target');
+      const link = path.join(folder, 'link');
+      if (process.platform === 'win32') {
+        await fs.mkdir(target);
+        await fs.symlink(target, link, 'junction');
+      } else {
+        await fs.writeFile(target, 'x');
+        await fs.symlink(target, link);
+      }
+      await expect(assertNoLinks(extracted)).rejects.toThrow(
+        'Plugins cannot ship links'
+      );
+    } finally {
+      await fs.rm(extracted, { recursive: true, force: true });
+    }
   });
 
   // a plugin the server could never load must not reach the plugins directory
