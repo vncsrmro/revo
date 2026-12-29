@@ -44,9 +44,7 @@ const getSpeakingIntensity = (level: number) => {
   return SpeakingIntensity.Loud;
 };
 
-const pollMonitors = () => {
-  frameId = requestAnimationFrame(pollMonitors);
-
+const readLevels = () => {
   monitors.forEach((monitor) => {
     monitor.analyser.getByteFrequencyData(monitor.data);
 
@@ -65,6 +63,23 @@ const pollMonitors = () => {
     monitor.intensity = intensity;
     monitor.listeners.forEach((listener) => listener(intensity));
   });
+};
+
+const pollMonitors = () => {
+  frameId = requestAnimationFrame(pollMonitors);
+  readLevels();
+};
+
+// Hidden WebViews pause animation frames. Reuse the existing analysers only
+// while the user wants speaker indicators in the native overlay.
+export const useBackgroundVoiceLevels = (enabled: boolean) => {
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = setInterval(() => {
+      if (document.hidden) readLevels();
+    }, 120);
+    return () => clearInterval(timer);
+  }, [enabled]);
 };
 
 const createMonitor = (context: AudioContext, stream: MediaStream) => {

@@ -35,6 +35,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useVolumeControl } from '../voice-provider/volume-control-context';
+import { GameTools } from './game-tools';
 import { useMusicClock } from './use-music-clock';
 
 type TSession = TRouterOutputs['voice']['music'];
@@ -516,6 +517,9 @@ const RoomLauncher = ({
         <Music2 className="size-4" />
         {t('musicLabel')}
       </button>
+      {channelId > 0 && (
+        <GameTools channelId={channelId} music={current?.title ?? ''} />
+      )}
       {slot ? createPortal(bot, slot) : bot}
       {current &&
         !muted &&

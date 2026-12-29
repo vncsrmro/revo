@@ -1821,3 +1821,28 @@ describe('music bot moderation', () => {
     }
   });
 });
+
+test('game presence is limited to known games and the current room, preserving mic state', async () => {
+  const { caller, runtime } = await joinVoiceChannelTwo(2);
+  try {
+    await expect(
+      caller.voice.game({ channelId: 2, name: 'notes.txt' })
+    ).rejects.toThrow();
+    await expect(
+      caller.voice.game({ channelId: 4, name: 'CS2' })
+    ).rejects.toThrow();
+    await caller.voice.game({ channelId: 2, name: 'CS2' });
+    const state = runtime.getUserState(2);
+    expect(state.game?.name).toBe('CS2');
+    expect(state.micMuted).toBe(false);
+    await caller.voice.game({ channelId: 2, name: 'CS2' });
+    expect(runtime.getUserState(2).game?.since).toBe(state.game?.since);
+    await caller.voice.game({ channelId: 2, name: null });
+    expect(runtime.getUserState(2).game).toBeNull();
+    await expect(
+      caller.voice.furiaWatch({ channelId: 4, match: 1 })
+    ).rejects.toThrow();
+  } finally {
+    await runtime.destroy();
+  }
+});

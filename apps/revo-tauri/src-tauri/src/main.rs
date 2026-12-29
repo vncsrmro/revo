@@ -3,6 +3,7 @@
 mod audio_capture;
 mod hotkeys;
 mod playback;
+mod game;
 mod process_loopback;
 mod settings;
 mod tray;
@@ -39,6 +40,8 @@ const DESKTOP_BRIDGE_JS: &str = r#"
   }
 
   window.__revoDesktop = {
+    steamGame: function () { return tauriCore().invoke('steam_game'); },
+    gameOverlay: navigator.userAgent.indexOf('Windows') >= 0 ? function (data) { return tauriCore().invoke('game_overlay', { data: data }); } : undefined,
     playbackLevel: function () {
       var core = tauriCore();
       if (!core) return Promise.resolve(null);
@@ -245,6 +248,8 @@ fn main() {
         .manage(audio_capture::AudioCaptureManager::default())
         .manage(settings::SettingsManager::default())
         .invoke_handler(tauri::generate_handler![
+            game::steam_game,
+            game::game_overlay,
             playback::playback_level,
             tray::update_voice_tray_state,
             hotkeys::set_hotkeys,
@@ -291,7 +296,7 @@ fn main() {
             .min_inner_size(960.0, 600.0)
             .resizable(true)
             .visible(false)
-            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 REVO-Desktop/0.1.9")
+            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 REVO-Desktop/0.1.11")
             .initialization_script(DESKTOP_BRIDGE_JS)
             .initialization_script(include_str!("process-audio.js"))
             // links with target=_blank (chat links, attachments) must open in
@@ -301,6 +306,11 @@ fn main() {
                 tauri::webview::NewWindowResponse::Deny
             })
             .on_page_load(move |window, payload| {
+                if payload.event() == PageLoadEvent::Started {
+                    if let Some(overlay) = window.app_handle().get_webview_window("game-overlay") {
+                        let _ = overlay.destroy();
+                    }
+                }
                 if payload.event() == PageLoadEvent::Finished {
                     let app_handle = window.app_handle();
                     if let Some(splash) = app_handle.get_webview_window("splash") {
@@ -351,6 +361,8 @@ fn main() {
                     if minimize_to_tray {
                         api.prevent_close();
                         let _ = window.hide();
+                    } else if let Some(overlay) = window.app_handle().get_webview_window("game-overlay") {
+                        let _ = overlay.destroy();
                     }
                 }
             }

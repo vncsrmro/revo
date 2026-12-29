@@ -1,6 +1,7 @@
 import { t } from '../../utils/trpc';
 import { changeLogoRoute } from './change-logo';
 import { onServerSettingsUpdateRoute } from './events';
+import { furiaMatchRoute } from './furia-match';
 import { getMetricsRoute } from './get-metrics';
 import { getRateLimitsRoute } from './get-rate-limits';
 import { getSettingsRoute } from './get-settings';
@@ -14,6 +15,7 @@ import { updateSettingsRoute } from './update-settings';
 import { useSecretTokenRoute } from './use-secret-token';
 
 export const othersRouter = t.router({
+  furiaMatch: furiaMatchRoute,
   joinServer: joinServerRoute,
   handshake: handshakeRoute,
   updateSettings: updateSettingsRoute,

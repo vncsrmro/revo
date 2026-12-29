@@ -1,0 +1,84 @@
+.furia-next {
+  display: block;
+  flex: none;
+  margin: 6px 8px 0;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #ffffff1a;
+  color: #fafafa;
+  text-decoration: none;
+  background:
+    radial-gradient(ellipse at top left, #35291366, transparent 75%), #101011;
+}
+.furia-next:hover {
+  border-color: var(--revo-gold);
+}
+.furia-next-head,
+.furia-next-date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.furia-next-head img {
+  width: 26px;
+  height: 26px;
+  filter: invert(1);
+}
+.furia-next-head div {
+  flex: 1;
+  min-width: 0;
+}
+.furia-next strong,
+.furia-next small {
+  display: block;
+  line-height: 1.4;
+}
+.furia-next small {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: #e5bf5e;
+}
+.furia-next strong {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.furia-next svg {
+  color: #999;
+}
+.furia-clock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 10px 0 7px;
+  gap: 4px;
+}
+.furia-clock div {
+  background: #ffffff08;
+  border: 1px solid #ffffff0d;
+  border-radius: 7px;
+  text-align: center;
+  padding: 5px 0;
+  font: 650 19px/1.1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.furia-clock small {
+  margin-top: 3px;
+  font-size: 8px;
+  color: #aba9a4;
+}
+.furia-clock div:last-child {
+  color: #f2cc6a;
+}
+.furia-next-date {
+  justify-content: space-between;
+  color: #aaa;
+  font-size: 10px;
+}
+.furia-next-date span {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
