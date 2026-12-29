@@ -203,7 +203,7 @@
   "overlayPosition": "Position",
   "overlayCorners": "Top left,Top right,Bottom left,Bottom right",
   "overlaySize": "Size",
-  "overlayOpacity": "Opacity",
+  "overlayOpacity": "Text opacity",
   "overlayUpdate": "Update REVO for Windows to enable the overlay.",
   "overlayError": "Could not apply overlay.",
   "furiaCenter": "FURIA hub",
@@ -223,5 +223,12 @@
   "furiaNoStream": "No stream announced yet.",
   "furiaEvents": "Upcoming events",
   "furiaSystem": "Enable desktop notifications",
-  "furiaLocal": "Alerts inside REVO only"
+  "furiaLocal": "Alerts inside REVO only",
+  "overlayBackground": "Background",
+  "overlayClear": "Transparent",
+  "overlayReset": "Reset appearance",
+  "showMic": "Microphone",
+  "showSpeakers": "Speaking",
+  "showNotice": "Joins and leaves",
+  "showMusic": "Music"
 }

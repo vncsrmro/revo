@@ -203,7 +203,7 @@
   "overlayPosition": "Posição",
   "overlayCorners": "Superior esquerdo,Superior direito,Inferior esquerdo,Inferior direito",
   "overlaySize": "Tamanho",
-  "overlayOpacity": "Opacidade",
+  "overlayOpacity": "Opacidade do texto",
   "overlayUpdate": "Atualize o REVO para Windows para habilitar o overlay.",
   "overlayError": "Não foi possível aplicar o overlay.",
   "furiaCenter": "Central da FURIA",
@@ -223,5 +223,12 @@
   "furiaNoStream": "Transmissão ainda não informada.",
   "furiaEvents": "Próximos campeonatos",
   "furiaSystem": "Ativar notificações do sistema",
-  "furiaLocal": "Avisos somente dentro do REVO"
+  "furiaLocal": "Avisos somente dentro do REVO",
+  "overlayBackground": "Fundo",
+  "overlayClear": "Transparente",
+  "overlayReset": "Restaurar aparência",
+  "showMic": "Microfone",
+  "showSpeakers": "Quem fala",
+  "showNotice": "Entrou e saiu",
+  "showMusic": "Música"
 }

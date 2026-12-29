@@ -12,7 +12,7 @@ Para gerar o instalador Windows na máquina de distribuição, use o projeto em 
 2. O compartilhamento do jogo e o overlay começam desligados e têm controles independentes. O REVO salva a preferência por servidor e usuário neste dispositivo.
 3. Com compartilhamento habilitado, o cliente verifica a cada 12 segundos o identificador de jogo ativo da Steam e os nomes de executáveis das janelas visíveis. Só um nome conhecido é enviado. O servidor registra o início da atividade na sala. Quem vê os participantes da sala pode ver o jogo. A duração começa na detecção e não representa o histórico da conta Steam.
 4. O catálogo inicial fica em `packages/shared/src/games.ts`. O jogo reconhecido pela Steam tem prioridade. A miniatura de jogos com ID Steam vem da CDN da Steam e abre a página do jogo. Sem imagem disponível, aparece um controle. Não é necessário pedir login ou senha do jogador.
-5. Com o overlay ativo, selecione um dos quatro cantos, tamanho de 75 a 150% e opacidade de 25 a 100%. A janela permanece sobre o monitor principal durante a chamada, inclusive fora de jogos. Use janela sem bordas se a tela cheia exclusiva ocultar o overlay. Ele não injeta código no jogo.
+5. Com o overlay ativo, selecione um dos quatro cantos, tamanho de 75 a 150% e opacidade do texto de 25 a 100%. O fundo começa transparente e pode ser ajustado de 0 a 100%. Cada linha pode ser ocultada. Restaurar aparência conserva as escolhas de ativação e compartilhamento. A janela permanece sobre o monitor principal durante a chamada, inclusive fora de jogos. Use janela sem bordas se a tela cheia exclusiva ocultar o overlay. Ele não injeta código no jogo.
 
 ## Central da FURIA
 

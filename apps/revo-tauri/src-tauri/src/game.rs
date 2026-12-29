@@ -35,6 +35,8 @@ pub struct Overlay {
     corner: u8,
     scale: u8,
     opacity: u8,
+    #[serde(default)]
+    background: u8,
     muted: bool,
     mic: String,
     speakers: String,
@@ -58,6 +60,7 @@ pub async fn game_overlay(app: AppHandle, data: Option<Overlay>) -> Result<(), S
             }
             return Ok(());
         };
+        state.background = state.background.min(100);
         state.opacity = state.opacity.clamp(25, 100);
         state.scale = state.scale.clamp(75, 150);
         let payload = serde_json::to_string(&state).map_err(|e| e.to_string())?;
@@ -123,7 +126,13 @@ pub async fn game_overlay(app: AppHandle, data: Option<Overlay>) -> Result<(), S
         ))
         .map_err(|e| e.to_string())?;
         if fresh {
-            win.show().map_err(|e| e.to_string())?;
+            use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_SHOWNOACTIVATE};
+            let hwnd = win.hwnd().map_err(|e| e.to_string())?;
+            // Tauri's normal show can still activate the window on Windows.
+            // SAFETY: this HWND belongs to the live overlay we just created.
+            unsafe {
+                ShowWindow(hwnd.0.cast(), SW_SHOWNOACTIVATE);
+            }
         }
         Ok(())
     }

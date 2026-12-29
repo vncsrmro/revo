@@ -11,6 +11,7 @@ import { Gamepad2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useBackgroundVoiceLevels } from '../channel-view/voice/hooks/use-audio-level';
 
 type TDesktop = {
   steamGame?: () => Promise<number>;
@@ -23,7 +24,12 @@ const defaults = {
   share: false,
   corner: 0,
   scale: 100,
-  opacity: 85
+  opacity: 95,
+  background: 0,
+  showMic: true,
+  showSpeakers: true,
+  showNotice: true,
+  showMusic: true
 };
 const readSettings = (key: string) => {
   try {
@@ -73,6 +79,7 @@ const Overlay = ({
 }) => {
   const { t } = useTranslation('sidebar');
   const users = useVoiceUsersByChannelId(channelId);
+  useBackgroundVoiceLevels(settings.showSpeakers);
   const { micMuted } = useOwnVoiceState();
   const [speaking, setSpeaking] = useState<number[]>([]);
   const report = useCallback(
@@ -115,11 +122,12 @@ const Overlay = ({
         corner: settings.corner,
         scale: settings.scale,
         opacity: settings.opacity,
+        background: settings.background,
         muted: micMuted,
-        mic: t(micMuted ? 'gameMicOff' : 'gameMicOn'),
-        speakers: names ? '● ' + names.slice(0, 160) : '',
-        notice: notice.slice(0, 160),
-        music: music ? '♫ ' + music.slice(0, 140) : ''
+        mic: settings.showMic ? t(micMuted ? 'gameMicOff' : 'gameMicOn') : '',
+        speakers: settings.showSpeakers ? names.slice(0, 160) : '',
+        notice: settings.showNotice ? notice.slice(0, 160) : '',
+        music: settings.showMusic ? music.slice(0, 140) : ''
       },
       t('overlayError')
     );
@@ -127,9 +135,8 @@ const Overlay = ({
   useEffect(() => () => send(null, t('overlayError')), [t]);
   return (
     <>
-      {users.map((u) => (
-        <Speaking key={u.id} id={u.id} report={report} />
-      ))}
+      {settings.showSpeakers &&
+        users.map((u) => <Speaking key={u.id} id={u.id} report={report} />)}
     </>
   );
 };
@@ -215,7 +222,10 @@ const GamePanel = ({
             )}
           </button>
         </PopoverTrigger>
-        <PopoverContent className="w-72 space-y-3 text-sm" align="start">
+        <PopoverContent
+          className="w-72 max-h-[85vh] overflow-y-auto space-y-3 text-sm"
+          align="start"
+        >
           <strong>{t('gameSettings')}</strong>
           <label className="flex gap-2">
             <input
@@ -256,14 +266,44 @@ const GamePanel = ({
                     </option>
                   ))}
               </select>
-              {(['scale', 'opacity'] as const).map((field) => (
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {(
+                  [
+                    'showMic',
+                    'showSpeakers',
+                    'showNotice',
+                    'showMusic'
+                  ] as const
+                ).map((field) => (
+                  <label key={field} className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={settings[field]}
+                      onChange={(e) => change({ [field]: e.target.checked })}
+                    />
+                    {t(field)}
+                  </label>
+                ))}
+              </div>
+              {(['scale', 'opacity', 'background'] as const).map((field) => (
                 <label className="block" key={field}>
-                  {t(field === 'scale' ? 'overlaySize' : 'overlayOpacity')} ·{' '}
-                  {settings[field]}%
+                  {t(
+                    field === 'background'
+                      ? 'overlayBackground'
+                      : field === 'scale'
+                        ? 'overlaySize'
+                        : 'overlayOpacity'
+                  )}{' '}
+                  ·{' '}
+                  {field === 'background' && settings.background === 0
+                    ? t('overlayClear')
+                    : settings[field] + '%'}
                   <input
                     className="w-full"
                     type="range"
-                    min={field === 'scale' ? 75 : 25}
+                    min={
+                      field === 'background' ? 0 : field === 'scale' ? 75 : 25
+                    }
                     max={field === 'scale' ? 150 : 100}
                     step={5}
                     value={settings[field]}
@@ -273,6 +313,13 @@ const GamePanel = ({
                   />
                 </label>
               ))}
+              <button
+                type="button"
+                className="text-xs text-amber-300"
+                onClick={() => change({ ...defaults, enabled, share })}
+              >
+                {t('overlayReset')}
+              </button>
             </>
           )}
         </PopoverContent>
