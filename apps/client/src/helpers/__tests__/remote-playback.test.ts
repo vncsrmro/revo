@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { createPlayback, limitPeak, playbackGain } from '../remote-playback';
+import {
+  createPlayback,
+  keepRemoteAudioActive,
+  limitPeak,
+  playbackGain
+} from '../remote-playback';
 
 describe('received voice', () => {
   test('master attenuates after individual gain and never amplifies', () => {
@@ -59,5 +64,61 @@ describe('received voice', () => {
     expect(el.srcObject).toBe(stream);
     expect(failures).toBe(1);
     playback.dispose();
+  });
+});
+
+describe('WebRTC during individual filtering', () => {
+  test('keeps each native stream playing silently and releases only its own element', async () => {
+    const source = new EventTarget() as MediaStream;
+    const other = new EventTarget() as MediaStream;
+    const makeElement = () => ({
+      muted: false,
+      paused: true,
+      async play() {
+        expect(this.muted).toBe(true);
+        this.paused = false;
+      },
+      pause() {
+        this.paused = true;
+      }
+    });
+    const first = makeElement();
+    const second = makeElement();
+    const a = keepRemoteAudioActive(
+      source,
+      first as unknown as HTMLAudioElement
+    );
+    const b = keepRemoteAudioActive(
+      other,
+      second as unknown as HTMLAudioElement
+    );
+    await Promise.all([a.started, b.started]);
+    expect(first).toMatchObject({
+      paused: false,
+      muted: true,
+      srcObject: source
+    });
+    a.release();
+    expect(first).toMatchObject({ paused: true, srcObject: null });
+    expect(second).toMatchObject({
+      paused: false,
+      muted: true,
+      srcObject: other
+    });
+    b.release();
+    expect(second).toMatchObject({ paused: true, srcObject: null });
+  });
+
+  test('detaches the native stream when playback throws', () => {
+    const el = {
+      play() {
+        throw Error('blocked');
+      },
+      pause() {}
+    } as unknown as HTMLAudioElement;
+    expect(() => keepRemoteAudioActive({} as MediaStream, el)).toThrow(
+      'blocked'
+    );
+    expect(el.srcObject).toBeNull();
   });
 });

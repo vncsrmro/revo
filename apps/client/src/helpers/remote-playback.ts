@@ -24,13 +24,33 @@ export const limitPeak = (sample: number) => {
   return Math.sign(sample) * (0.7 + 0.29 * Math.tanh((magnitude - 0.7) / 0.29));
 };
 
+// Chromium can stop pulling all inbound WebRTC audio when the last native
+// stream is replaced by a Web Audio destination. Keep the original attached.
+export const keepRemoteAudioActive = (
+  stream: MediaStream,
+  element = document.createElement('audio')
+) => {
+  element.muted = true;
+  element.srcObject = stream;
+  const release = () => {
+    element.pause();
+    element.srcObject = null;
+  };
+  try {
+    return { started: element.play(), release };
+  } catch (error) {
+    release();
+    throw error;
+  }
+};
+
 export const createPlayback = (
   element: HTMLAudioElement,
   stream: MediaStream,
   failed: () => void
 ) => {
   let context: AudioContext | undefined;
-  let keepAlive: HTMLAudioElement | undefined;
+  let keepAlive: ReturnType<typeof keepRemoteAudioActive> | undefined;
   let gain: GainNode | undefined;
   let eq: BiquadFilterNode | undefined;
   let output: MediaStreamAudioDestinationNode | undefined;
@@ -44,8 +64,7 @@ export const createPlayback = (
     generation++;
     if (resumeTimer !== undefined) window.clearTimeout(resumeTimer);
     if (keepAlive) {
-      keepAlive.pause();
-      keepAlive.srcObject = null;
+      keepAlive.release();
       keepAlive = undefined;
     }
     if (context) {
@@ -90,12 +109,8 @@ export const createPlayback = (
     try {
       if (!context) {
         context = new AudioContext();
-        // the WebView2 runtime needs a playing element for remote WebRTC sources.
-        keepAlive = document.createElement('audio');
-        keepAlive.muted = true;
-        keepAlive.srcObject = stream;
-        const started = keepAlive.play();
-        started.catch(fallback);
+        keepAlive = keepRemoteAudioActive(stream);
+        keepAlive.started.catch(fallback);
         const source = context.createMediaStreamSource(stream);
         eq = context.createBiquadFilter();
         eq.type = 'peaking';
