@@ -1,6 +1,7 @@
 export * from './desktop';
 export * from './events';
 export * from './extensions';
+export * from './games';
 export * from './helpers';
 export * from './logs';
 export * from './notifications';

@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { WatchScreenButton } from '../channel-view/voice/watch-screen-button';
 import { PluginSlotRenderer } from '../plugin-slot-renderer';
 import { UserPopover } from '../user-popover';
+import { GameStatus } from './game-status';
 import { VOICE_USER_DND_MIME } from './helpers';
 
 type TVoiceUserProps = {
@@ -88,6 +89,9 @@ const VoiceUser = memo(
           style={roleColor ? { color: roleColor } : undefined}
         >
           {user.name}
+          {user.state.game && (
+            <GameStatus key={user.state.game.name} game={user.state.game} />
+          )}
         </span>
 
         <PluginSlotRenderer

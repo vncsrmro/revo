@@ -155,6 +155,7 @@ const EXTERNAL_STREAM_ID_BASE = 1_000_000;
 
 class VoiceRuntime {
   public readonly id: number;
+  public furiaWatch: number | null = null;
   public music = new MusicQueue();
 
   private state: TChannelState = {
@@ -536,6 +537,7 @@ class VoiceRuntime {
 
     this.music.leave(userId);
     if (user && this.state.users.length === 1) {
+      this.furiaWatch = null;
       this.music = new MusicQueue();
       this.state.activeSince = null;
       this.publishChannelState();

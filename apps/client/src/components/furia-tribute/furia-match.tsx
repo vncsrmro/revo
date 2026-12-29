@@ -2,6 +2,7 @@ import { getTRPCClient, type TRouterOutputs } from '@/lib/trpc';
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FuriaCenter } from './center';
 import './furia-match.css';
 
 type TSchedule = TRouterOutputs['others']['furiaMatch'];
@@ -62,14 +63,19 @@ export const FuriaMatch = () => {
       window.removeEventListener('online', resume);
     };
   }, []);
-  const start = schedule?.match?.start;
+  const [backup, setBackup] = useState<
+    { start: number; opponent: string } | undefined
+  >();
+  const useBackup = !!backup && !schedule?.available;
+  const fixture = useBackup ? backup : schedule?.match;
+  const start = fixture?.start;
   useEffect(() => {
     if (!start) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [start]);
   const seconds = Math.ceil(((start ?? 0) - now - offset) / 1000);
-  const match = seconds > 0 ? schedule?.match : null;
+  const match = seconds > 0 ? fixture : null;
   const values = [
     Math.floor(seconds / 86400),
     Math.floor(seconds / 3600) % 24,
@@ -78,50 +84,67 @@ export const FuriaMatch = () => {
   ];
   const units = t('furiaUnits').split(',');
   return (
-    <a
-      className="furia-next"
-      title={schedule?.available === false ? t('furiaCheck') : undefined}
-      target="_blank"
-      rel="noopener noreferrer"
-      href={'https://www.hltv.org' + (match?.path ?? '/team/8297/furia')}
-    >
-      <div className="furia-next-head">
-        <img src="/furia/furia-mark.webp" alt="FURIA" />
-        <div>
-          <small>{t('furiaNext')} · CS2</small>
-          <strong>
-            {match
-              ? 'FURIA' + (match.opponent ? ' × ' + match.opponent : '')
-              : schedule?.available === false
-                ? t('furiaCheck')
-                : t('furiaPending')}
-          </strong>
+    <>
+      <a
+        className="furia-next"
+        title={schedule?.available === false ? t('furiaCheck') : undefined}
+        target="_blank"
+        rel="noopener noreferrer"
+        href={
+          'https://www.hltv.org' +
+          ((!useBackup && match && schedule?.match?.path) || '/team/8297/furia')
+        }
+      >
+        <div className="furia-next-head">
+          <img src="/furia/furia-mark.webp" alt="FURIA" />
+          <div>
+            <small>{t('furiaNext')} · CS2</small>
+            <strong>
+              {match
+                ? 'FURIA' + (match.opponent ? ' × ' + match.opponent : '')
+                : schedule?.available === false
+                  ? t('furiaCheck')
+                  : t('furiaPending')}
+            </strong>
+          </div>
+          <ArrowUpRight size={14} />
         </div>
-        <ArrowUpRight size={14} />
-      </div>
-      {match && (
-        <>
-          <div role="timer" className="furia-clock">
-            {values.map((value, index) => (
-              <div key={units[index]}>
-                {String(value).padStart(2, '0')}
-                <small>{units[index]}</small>
-              </div>
-            ))}
-          </div>
-          <div className="furia-next-date">
-            <time dateTime={new Date(match.start).toISOString()}>
-              {new Intl.DateTimeFormat(i18n.language, {
-                day: '2-digit',
-                month: 'short',
-                hour: '2-digit',
-                minute: '2-digit'
-              }).format(match.start)}
-            </time>
-            <span>{schedule?.available ? 'HLTV' : t('furiaStale')}</span>
-          </div>
-        </>
-      )}
-    </a>
+        {match && (
+          <>
+            <div role="timer" className="furia-clock">
+              {values.map((value, index) => (
+                <div key={units[index]}>
+                  {String(value).padStart(2, '0')}
+                  <small>{units[index]}</small>
+                </div>
+              ))}
+            </div>
+            <div className="furia-next-date">
+              <time dateTime={new Date(match.start).toISOString()}>
+                {new Intl.DateTimeFormat(i18n.language, {
+                  day: '2-digit',
+                  month: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }).format(match.start)}
+              </time>
+              <span>
+                {useBackup
+                  ? 'PandaScore'
+                  : schedule?.available
+                    ? 'HLTV'
+                    : t('furiaStale')}
+              </span>
+            </div>
+          </>
+        )}
+      </a>
+      <FuriaCenter
+        onUpcoming={setBackup}
+        start={match?.start}
+        opponent={match?.opponent}
+        offset={offset}
+      />
+    </>
   );
 };

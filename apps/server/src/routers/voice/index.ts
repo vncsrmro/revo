@@ -18,6 +18,8 @@ import {
   onVoiceRemoveExternalStreamRoute,
   onVoiceUpdateExternalStreamRoute
 } from './events';
+import { centerRoute, watchRoute } from './furia';
+import { gameRoute } from './game';
 import { getProducersRoute } from './get-producers';
 import { joinVoiceRoute } from './join';
 import { leaveVoiceRoute } from './leave';
@@ -32,6 +34,9 @@ import { setConsumerQualityRoute } from './set-consumer-quality';
 import { updateVoiceStateRoute } from './update-state';
 
 export const voiceRouter = t.router({
+  furiaCenter: centerRoute,
+  furiaWatch: watchRoute,
+  game: gameRoute,
   music: musicRoute,
   onMusicChanged: onMusicChangedRoute,
   musicAction: musicActionRoute,

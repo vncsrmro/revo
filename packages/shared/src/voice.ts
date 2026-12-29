@@ -9,6 +9,7 @@ export type TVoiceUserState = {
   webcamEnabled: boolean;
   sharingScreen: boolean;
   serverMuted: boolean;
+  game?: { name: string; since: number } | null;
 };
 
 export type TVoiceUser = {

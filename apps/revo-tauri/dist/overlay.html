@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:transparent;overflow:hidden;pointer-events:none;font:600 13px/1.45 "Segoe UI",sans-serif;color:white}
+main{width:284px;background:#101116ed;border:1px solid #ffffff28;border-radius:15px;padding:11px 14px;transform-origin:top left}
+header,div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header{color:#e6bd65;letter-spacing:1px;font-size:11px}span{float:right;letter-spacing:0}div{margin-top:5px}
+#speakers{color:#67ecc0}#music{color:#dac5ff}#notice{color:#dfdfe5;font-weight:400}div:empty{display:none}
+</style></head><body><main><header><span id="mic"></span>REVO</header><div id="speakers"></div><div id="notice"></div><div id="music"></div></main><script>
+window.renderOverlay=function(data){
+ const main=document.querySelector('main')
+ main.style.transform='scale('+data.scale/100+')'
+ main.style.opacity=data.opacity/100
+ for(const key of ['mic','speakers','notice','music'])document.getElementById(key).textContent=data[key]
+ document.getElementById('mic').style.color=data.muted?'#ff828c':'#c8ccd6'
+}
+if(window.initialOverlay)window.renderOverlay(window.initialOverlay)
+</script></body></html>
