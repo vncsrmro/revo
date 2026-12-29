@@ -1,5 +1,6 @@
 import { createVozLimpaChain } from '@/helpers/audio-worklet/vozlimpa-worklet';
 import { DEFAULT_VOICE_FILTER_CONFIG } from '@/helpers/microphone-profile';
+import { keepRemoteAudioActive } from '@/helpers/remote-playback';
 import i18n from 'i18next';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -15,17 +16,28 @@ export const useReceivedVoice = (
   useEffect(() => {
     if (!enabled || !source) return;
     let active = true;
+    let keepAlive: ReturnType<typeof keepRemoteAudioActive> | undefined;
     let dispose: (() => void) | undefined;
+
+    const release = () => {
+      keepAlive?.release();
+      keepAlive = undefined;
+      dispose?.();
+      dispose = undefined;
+    };
 
     const failed = () => {
       if (!active) return;
       active = false;
-      dispose?.();
+      release();
       setFiltered(undefined);
       toast.warning(i18n.t('topbar:receivedFilterFailed'));
     };
 
     const start = async () => {
+      keepAlive = keepRemoteAudioActive(source);
+      await keepAlive.started;
+      if (!active) return;
       const { outputTrack, contexts, node } = await createVozLimpaChain(
         source,
         {
@@ -52,7 +64,7 @@ export const useReceivedVoice = (
     start().catch(failed);
     return () => {
       active = false;
-      dispose?.();
+      release();
       setFiltered(undefined);
     };
   }, [enabled, source]);
